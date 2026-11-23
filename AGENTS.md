@@ -13,6 +13,11 @@ backend, banco de dados, administração real, autenticação ou deploy de produ
 O objetivo é apresentar a proposta à MK Autoparts e coletar as especificações do
 produto definitivo, que serão decididas depois.
 
+Exceção planejada (`DEC-028`): para a MK usar o protótipo enquanto o definitivo é
+desenvolvido, produtos, promoções, fotos e orçamentos por vendedor passarão a ficar
+num servidor mínimo (API + SQLite), com login simples. Só implementar depois da confirmação da MK e
+seguindo `docs/planejamento-uso-real.md`.
+
 O projeto de referência é a KiProdutos (`D:\IntelliJ\Workspace\KiProdutos`). Use-a
 como referência de **processo, estrutura de documentação e comportamento do
 catálogo**, nunca como fonte de regras de negócio, identidade visual ou conteúdo da
@@ -135,7 +140,8 @@ Adaptações deste projeto ao agente:
 
 ## Proibições na fase de protótipo
 
-- Não criar backend, banco, API, autenticação real ou pagamento. O admin `/admin`
+- Não criar backend, banco, API, autenticação real ou pagamento, exceto a camada
+  mínima e o login de `DEC-028` quando liberados. O admin `/admin`
   (`DEC-015`) e as métricas são demonstrações só visuais: nada salva nem altera o site.
 - Nunca inventar telefones: os vendedores do protótipo são os reais da MK, com os
   números recebidos (`DEC-022`); os demais contatos usam o WhatsApp da empresa.

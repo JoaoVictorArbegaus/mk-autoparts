@@ -488,3 +488,22 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
 - **Colar a foto (REU-22):** no admin de demonstração, clicar na foto do produto (na lista ou no
   cadastro) e colar (Ctrl+V) troca a foto; arrastar um arquivo para cima também. No celular segue
   "Trocar foto". Como o resto do admin, a troca vale só na sessão.
+
+### DEC-028 — Protótipo em uso real: produtos e orçamentos no servidor
+
+- **Status:** APROVADA pelo responsável (planejamento). A implementação começa só depois
+  da confirmação da MK (contraproposta aceita).
+- **Contexto:** Na reunião da proposta, a MK pediu para usar o protótipo enquanto o
+  sistema definitivo é desenvolvido. Com os dados só no navegador, produtos cadastrados
+  e orçamentos se perdem e não são vistos pelos outros.
+- **Decisão:** Exceção a `DEC-001`: o protótipo ganha uma camada mínima de servidor
+  (API e banco SQLite na mesma publicação da VPS) só para **produtos, promoções, fotos
+  e orçamentos por vendedor**. Vendedores, fila do rodízio, métricas e login continuam
+  como estão. Login simples: usuário `admin` e um por vendedor (o código de `DEC-022`),
+  senha inicial única definida só no servidor e troca obrigatória no primeiro acesso, sem
+  regra de caracteres. Cada vendedor vê só os próprios orçamentos; o admin não vê
+  orçamentos (só no sistema definitivo). Nenhuma função nova além das atuais.
+  Os dados são exportáveis em JSON para a importação no sistema definitivo.
+- **Consequência:** Plano, riscos e etapas em `docs/planejamento-uso-real.md`
+  (tarefas `USO-*`), inclusive o login e os riscos. O sistema definitivo continua a ser
+  especificado depois da confirmação da proposta, com as mesmas funcionalidades.

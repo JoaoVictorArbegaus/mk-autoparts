@@ -25,6 +25,12 @@
   Let's Encrypt com renovação simulada, DNS proxied e SSL `Strict` limitado ao
   hostname. As demais stacks da VPS permanecem isoladas.
 
+## Protótipo em uso real (planejado, `DEC-028`)
+
+Container `api` (Node, SQLite em volume, fotos em volume) no mesmo Compose e rede
+interna do site, sem porta no host; o Nginx do site encaminha `/api/`. Backup diário
+por timer do systemd. Detalhes em `docs/planejamento-uso-real.md`.
+
 ## Produto definitivo
 
 Hospedagem, domínio, containers, mídia e backup serão decididos depois da

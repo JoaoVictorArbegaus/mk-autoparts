@@ -41,6 +41,8 @@ pertencem ao `sdd_kit/`.
 
 ## Trabalho ativo
 
+- Uso real do protótipo (`DEC-028`, `docs/planejamento-uso-real.md`, `USO-*`): só plano.
+  Implementar depois da contraproposta da MK confirmada. Senha inicial nunca no repositório.
 - Próxima reunião: aplicar as mudanças pedidas pela MK (hero com mosaico de produtos no
   lugar do caminhão, atendimento travado por link,
   rodízio, escolha de vendedor, painel `/vendedor` com preço, desconto, link, PDF e Word,
@@ -49,10 +51,8 @@ pertencem ao `sdd_kit/`.
   em `TASKS.md`.
 - **Aviso ao sócio: a `feat/proxima-reuniao` foi mesclada em `main`** (a pedido do
   responsável) e o trabalho segue direto em `main`. A **próxima publicação na VPS a partir
-  de `main` já leva as mudanças da próxima reunião**; se a VPS precisar ficar na versão
-  anterior até a reunião, publique a partir do commit `977be13` ou combine antes. A branch
-  `feat/proxima-reuniao` ficou no GitHub, apontando para um commit já contido em `main`, e
-  pode ser apagada.
+  de `main` já leva as mudanças da próxima reunião**. A branch `feat/proxima-reuniao`
+  (já contida em `main`) pode ser apagada.
 - Feito: REU-07 (sem quantidades públicas; `CountUp` removido), REU-08 no cabeçalho e no
   admin (`selo-64/128.webp`), REU-15 (mosaico no hero; no celular, vitrine nítida no topo
   com recorte próprio `vitrine-{640,960}.jpg`, que encolhe com a altura da tela para o

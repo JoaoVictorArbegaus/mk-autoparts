@@ -46,6 +46,20 @@ apresentadas.
 | REU-21 | "Exportar foto" do produto, para todos no protótipo (`DEC-027`) | DONE | — |
 | REU-22 | Colar a foto (Ctrl+V) ou arrastar arquivo no admin, na lista e no cadastro (`DEC-027`) | DONE | — |
 
+## Protótipo em uso real (`DEC-028`, `docs/planejamento-uso-real.md`)
+
+A MK vai usar o protótipo enquanto o sistema definitivo é desenvolvido. Só produtos,
+promoções, fotos e orçamentos por vendedor passam para o servidor.
+
+| ID | Tarefa | Estado | Para desbloquear |
+| --- | --- | --- | --- |
+| USO-01 | API, banco SQLite, carga inicial e container no Compose | BLOCKED | Confirmação da MK (contraproposta) |
+| USO-06 | Login do admin e dos vendedores, troca obrigatória, sessão e permissões na API | BLOCKED | USO-01 |
+| USO-02 | Produtos, promoções e fotos pela API (catálogo, produto e admin) | BLOCKED | USO-01 |
+| USO-03 | Orçamentos por vendedor na API, número único, link por `id`, alterações do cliente | BLOCKED | USO-01 |
+| USO-04 | Exportação JSON, backup diário e envio dos orçamentos já salvos nos navegadores | BLOCKED | USO-02, USO-03, USO-06 |
+| USO-05 | Validação, publicação e smoke na VPS | BLOCKED | USO-04 |
+
 ## Depois da apresentação
 
 - Consolidar as respostas de `docs/client-questions.md` no SDD.

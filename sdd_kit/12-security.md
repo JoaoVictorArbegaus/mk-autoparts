@@ -27,6 +27,13 @@ Sem backend, sem login e sem dados pessoais coletados. Regras que valem:
   evitando acesso direto pelo IP da VPS sem restringir os visitantes do hostname.
   A rota HTTP do desafio ACME permanece limitada ao webroot do Certbot.
 
+## Protótipo em uso real (planejado, `DEC-028`)
+
+Login com senha (hash `scrypt`, cookie `HttpOnly`/`Secure`/`SameSite=Strict`,
+bloqueio por tentativas, troca obrigatória da senha inicial, que fica só no servidor).
+Permissões conferidas na API. Detalhes em `docs/planejamento-uso-real.md`, seções
+"Login" e "Segurança e riscos".
+
 ## Produto definitivo
 
 Definir junto com backend e painel. Referência:
