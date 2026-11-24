@@ -507,3 +507,17 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
 - **Consequência:** Plano, riscos e etapas em `docs/planejamento-uso-real.md`
   (tarefas `USO-*`), inclusive o login e os riscos. O sistema definitivo continua a ser
   especificado depois da confirmação da proposta, com as mesmas funcionalidades.
+
+### DEC-029 — Teste antes do contrato: produtos salvos só no navegador
+
+- **Status:** APROVADA pelo responsável (adaptação temporária, branch `feat/produtos-navegador`).
+- **Contexto:** A MK quer testar o cadastro de produtos antes de assinar o contrato. A versão com
+  produtos no servidor (`DEC-028`, branch `feat/produtos-servidor`) só é liberada depois da
+  assinatura.
+- **Decisão:** O admin de demonstração grava os produtos (com promoções e fotos embutidas, até
+  800 px em WebP) no `localStorage` do navegador (`mk-produtos-locais-v1`). Nesse navegador, o
+  produto aparece no site, na lista de orçamento e na área do vendedor; em outro navegador ou
+  aparelho, não. Vendedores e o restante do admin seguem só em memória.
+- **Consequência:** A diferença para o protótipo com servidor e para o sistema definitivo fica
+  visível no uso. O espaço do navegador é limitado (cerca de 5 MB), por isso as fotos são reduzidas.
+

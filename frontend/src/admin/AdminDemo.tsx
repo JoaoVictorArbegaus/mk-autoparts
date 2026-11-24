@@ -1,16 +1,21 @@
 /*
- * Estado do admin de DEMONSTRAÇÃO (DEC-015): login simulado e cópias em memória dos produtos e
- * vendedores. Só visual: as edições valem enquanto a pessoa navega no admin e não alteram o site
- * público (que lê `src/content/`); recarregar a página volta tudo ao original.
+ * Estado do admin de DEMONSTRAÇÃO (DEC-015): login simulado. Adaptação de teste antes do contrato:
+ * os produtos (com promoções e fotos) ficam salvos NESTE NAVEGADOR (`content/produtosLocais.ts`) e
+ * valem para o site, a lista de orçamento e a área do vendedor só aqui. Vendedores seguem em memória:
+ * recarregar a página volta ao original.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { produtos as produtosOriginais } from '../content/produtos';
 import { vendedores as vendedoresOriginais, WHATSAPP_EMPRESA, type Vendedor } from '../content/vendedores';
 import type { Produto } from '../content/tipos';
+import { definirProdutos } from '../content/catalogo';
+import { gravarProdutosLocais, lerProdutosLocais } from '../content/produtosLocais';
+import { admin } from '../content/admin';
+import { fotoEmbutida } from './foto';
 
 const CHAVE_SESSAO = 'mk-admin-demo';
 
-type Aviso = { id: number; texto: string };
+type Aviso = { id: number; texto: string; erro?: boolean };
 
 type Ctx = {
   logado: boolean | null;
@@ -20,15 +25,15 @@ type Ctx = {
   produtos: Produto[];
   salvarProduto: (p: Produto, slugAntigo?: string) => void;
   alternarAtivo: (slug: string) => void;
-  /** Prévias locais de foto (object URL), só nesta sessão do admin. */
+  /** Prévias das fotos enquanto são preparadas para guardar no navegador. */
   fotos: Record<string, string>;
-  definirFoto: (slug: string, url: string) => void;
+  definirFoto: (slug: string, url: string) => Promise<void>;
   definirPromocao: (slug: string, promocao: Produto['promocao']) => void;
   vendedores: Vendedor[];
   salvarVendedor: (v: Vendedor) => void;
   alternarVendedor: (codigo: string) => void;
   aviso: Aviso | null;
-  avisar: (texto: string) => void;
+  avisar: (texto: string, erro?: boolean) => void;
 };
 
 const AdminCtx = createContext<Ctx | null>(null);
@@ -43,6 +48,17 @@ export function AdminDemoProvider({ children }: { children: ReactNode }) {
   const [vendedores, setVendedores] = useState<Vendedor[]>(() => clonar(vendedoresOriginais));
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [fotos, setFotos] = useState<Record<string, string>>({});
+  // Lista sempre atual (a foto termina de ser preparada depois do salvar).
+  const listaRef = useRef(produtos);
+
+  // Produtos salvos neste navegador, depois da montagem (a pré-renderização usa os originais).
+  useEffect(() => {
+    const locais = lerProdutosLocais();
+    if (locais) {
+      listaRef.current = locais;
+      setProdutos(locais);
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -54,7 +70,19 @@ export function AdminDemoProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const avisar = useCallback((texto: string) => setAviso({ id: Date.now(), texto }), []);
+  const avisar = useCallback((texto: string, erro?: boolean) => setAviso({ id: Date.now(), texto, erro }), []);
+
+  /** Aplica a mudança, grava no navegador e atualiza o site desta aba. */
+  const mudar = useCallback(
+    (f: (lista: Produto[]) => Produto[]) => {
+      const proxima = f(listaRef.current);
+      listaRef.current = proxima;
+      setProdutos(proxima);
+      definirProdutos(proxima);
+      if (!gravarProdutosLocais(proxima)) avisar(admin.semEspaco, true);
+    },
+    [avisar],
+  );
 
   useEffect(() => {
     if (!aviso) return;
@@ -87,17 +115,26 @@ export function AdminDemoProvider({ children }: { children: ReactNode }) {
       },
       produtos,
       salvarProduto: (p, slugAntigo) =>
-        setProdutos(lista => {
+        mudar(lista => {
           const i = lista.findIndex(x => x.slug === (slugAntigo ?? p.slug));
           if (i < 0) return [p, ...lista];
           const nova = [...lista];
           nova[i] = p;
           return nova;
         }),
-      alternarAtivo: slug => setProdutos(lista => lista.map(p => (p.slug === slug ? { ...p, ativo: !p.ativo } : p))),
+      alternarAtivo: slug => mudar(lista => lista.map(p => (p.slug === slug ? { ...p, ativo: !p.ativo } : p))),
       fotos,
-      definirFoto: (slug, url) => setFotos(f => ({ ...f, [slug]: url })),
-      definirPromocao: (slug, promocao) => setProdutos(lista => lista.map(p => (p.slug === slug ? { ...p, promocao } : p))),
+      definirFoto: async (slug, url) => {
+        setFotos(f => ({ ...f, [slug]: url }));
+        try {
+          const embutida = await fotoEmbutida(url);
+          mudar(lista => lista.map(p => (p.slug === slug ? { ...p, imagem: embutida } : p)));
+        } catch {
+          avisar(admin.fotoColar.naoImagem, true);
+        }
+        setFotos(({ [slug]: _, ...resto }) => resto);
+      },
+      definirPromocao: (slug, promocao) => mudar(lista => lista.map(p => (p.slug === slug ? { ...p, promocao } : p))),
       vendedores,
       salvarVendedor: v =>
         setVendedores(lista => {
@@ -113,7 +150,7 @@ export function AdminDemoProvider({ children }: { children: ReactNode }) {
       aviso,
       avisar,
     }),
-    [logado, usuario, produtos, vendedores, fotos, aviso, avisar],
+    [logado, usuario, produtos, mudar, vendedores, fotos, aviso, avisar],
   );
 
   return <AdminCtx.Provider value={valor}>{children}</AdminCtx.Provider>;

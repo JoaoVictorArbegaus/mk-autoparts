@@ -41,8 +41,8 @@ function Casca({ tela }: { tela: TelaAdmin }) {
       {conteudo}
       <div className="adm-aviso" role="status" aria-live="polite">
         {aviso && (
-          <p key={aviso.id}>
-            <Icone nome="check" tamanho={18} />
+          <p key={aviso.id} className={aviso.erro ? 'adm-aviso--erro' : undefined}>
+            <Icone nome={aviso.erro ? 'alerta' : 'check'} tamanho={18} />
             {aviso.texto}
           </p>
         )}

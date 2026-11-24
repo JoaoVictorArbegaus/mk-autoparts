@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useSyncExternalStore } from 'react';
 import { LazyMotion, MotionConfig, domAnimation, useReducedMotion } from 'motion/react';
 import { ReactLenis, useLenis } from 'lenis/react';
 import { RouterProvider, resolverRota, useRouter } from './router';
@@ -11,6 +11,8 @@ import { AvisoAdicionado } from './components/AvisoAdicionado';
 import { Landing } from './pages/Landing';
 import { NaoEncontrado } from './pages/NaoEncontrado';
 import { metaDaRota } from './seo';
+import { assinarProdutos, estadoProdutos } from './content/catalogo';
+import { aplicarProdutosLocais, CHAVE_PRODUTOS_LOCAIS } from './content/produtosLocais';
 import { textos } from './content/site';
 import { aplicarParametroVendedor } from './rastreio/vendedor';
 import { registrarVisita } from './rastreio/eventos';
@@ -39,12 +41,31 @@ function LenisPonte() {
   return null;
 }
 
+/**
+ * Produtos salvos no admin deste navegador. Vem antes do OrcamentoProvider na árvore: este efeito
+ * roda antes do que lê a lista de orçamento, que assim não descarta itens de produtos novos. Outra
+ * aba do mesmo navegador que salvar produtos também atualiza esta.
+ */
+function ProdutosDoNavegador() {
+  useEffect(() => {
+    aplicarProdutosLocais();
+    const aoMudar = (e: StorageEvent) => {
+      if (e.key === CHAVE_PRODUTOS_LOCAIS) aplicarProdutosLocais();
+    };
+    window.addEventListener('storage', aoMudar);
+    return () => window.removeEventListener('storage', aoMudar);
+  }, []);
+  return null;
+}
+
 function Paginas() {
   const { caminho, busca, montado } = useRouter();
   const { definirVendedor, aberta } = useOrcamento();
   const rota = resolverRota(caminho);
   const primeira = useRef(true);
   const reduzir = useReducedMotion();
+  // Redesenha as páginas quando os produtos deste navegador são aplicados ou mudam.
+  const produtos = useSyncExternalStore(assinarProdutos, estadoProdutos, () => 0);
 
   // Vendedor da sessão (?v=) em qualquer rota e a visita da sessão (RN-07, RN-08). O admin não gera eventos.
   useEffect(() => {
@@ -98,7 +119,7 @@ function Paginas() {
       <main id="conteudo" tabIndex={-1} data-rota={rota.nome}>
         {rota.nome === 'landing' && <Landing />}
         <Suspense fallback={null}>
-          {rota.nome === 'catalogo' && <Catalogo />}
+          {rota.nome === 'catalogo' && <Catalogo key={produtos >> 1} />}
           {rota.nome === 'produto' && <Produto slug={rota.slug} key={rota.slug} />}
           {rota.nome === 'orcamento' && <OrcamentoCliente />}
         </Suspense>
@@ -118,6 +139,7 @@ export function App({ caminho }: { caminho: string }) {
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
         <RouterProvider caminhoInicial={caminho}>
+          <ProdutosDoNavegador />
           <OrcamentoProvider>
             <Paginas />
           </OrcamentoProvider>

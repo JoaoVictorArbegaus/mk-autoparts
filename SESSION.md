@@ -41,6 +41,8 @@ pertencem ao `sdd_kit/`.
 
 ## Trabalho ativo
 
+- Branch `feat/produtos-navegador` (`DEC-029`): teste antes do contrato, produtos do admin salvos
+  só no navegador. A versão com servidor (`DEC-028`) está na branch local `feat/produtos-servidor`.
 - Uso real do protótipo (`DEC-028`, `docs/planejamento-uso-real.md`, `USO-*`): só plano.
   Implementar depois da contraproposta da MK confirmada. Senha inicial nunca no repositório.
 - Próxima reunião: aplicar as mudanças pedidas pela MK (hero com mosaico de produtos no
@@ -49,10 +51,7 @@ pertencem ao `sdd_kit/`.
   sem quantidades públicas, selo como logo principal, melhorias M1 a M7). Regras em
   `DEC-017` a `DEC-021`; plano em `docs/planejamento-proxima-reuniao.md`; tarefas `REU-*`
   em `TASKS.md`.
-- **Aviso ao sócio: a `feat/proxima-reuniao` foi mesclada em `main`** (a pedido do
-  responsável) e o trabalho segue direto em `main`. A **próxima publicação na VPS a partir
-  de `main` já leva as mudanças da próxima reunião**. A branch `feat/proxima-reuniao`
-  (já contida em `main`) pode ser apagada.
+- A `feat/proxima-reuniao` já está em `main` e pode ser apagada.
 - Feito: REU-07 (sem quantidades públicas; `CountUp` removido), REU-08 no cabeçalho e no
   admin (`selo-64/128.webp`), REU-15 (mosaico no hero; no celular, vitrine nítida no topo
   com recorte próprio `vitrine-{640,960}.jpg`, que encolhe com a altura da tela para o
