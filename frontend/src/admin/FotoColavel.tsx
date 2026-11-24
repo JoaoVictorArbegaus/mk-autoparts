@@ -1,8 +1,8 @@
 /*
  * Foto que aceita Ctrl+V (REU-22): clicar na foto e colar a imagem copiada (de um site, do WhatsApp,
  * de um print ou um arquivo copiado na pasta) troca a foto. Também aceita arrastar um arquivo para
- * cima. No celular segue o "Trocar foto" (galeria ou câmera). Admin de demonstração: a foto vale só
- * nesta sessão (object URL), como o "Trocar foto".
+ * cima. No celular segue o "Trocar foto" (galeria ou câmera). Entrega a imagem como object URL; quem
+ * usa decide quando enviar ao servidor (DEC-028) e avisa o resultado.
  */
 import { useState, type ClipboardEvent, type DragEvent, type ReactNode } from 'react';
 import { admin } from '../content/admin';
@@ -45,7 +45,6 @@ export function FotoColavel({
       return false;
     }
     aoTrocar(URL.createObjectURL(f));
-    avisar(t.trocada(nome));
     return true;
   };
   const colar = (e: ClipboardEvent<HTMLButtonElement>) => {

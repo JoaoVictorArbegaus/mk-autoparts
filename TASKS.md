@@ -48,17 +48,14 @@ apresentadas.
 
 ## Protótipo em uso real (`DEC-028`, `docs/planejamento-uso-real.md`)
 
-A MK vai usar o protótipo enquanto o sistema definitivo é desenvolvido. Só produtos,
-promoções, fotos e orçamentos por vendedor passam para o servidor.
+Só os produtos passam para o servidor e só o admin ganha senha.
 
 | ID | Tarefa | Estado | Para desbloquear |
 | --- | --- | --- | --- |
-| USO-01 | API, banco SQLite, carga inicial e container no Compose | BLOCKED | Confirmação da MK (contraproposta) |
-| USO-06 | Login do admin e dos vendedores, troca obrigatória, sessão e permissões na API | BLOCKED | USO-01 |
-| USO-02 | Produtos, promoções e fotos pela API (catálogo, produto e admin) | BLOCKED | USO-01 |
-| USO-03 | Orçamentos por vendedor na API, número único, link por `id`, alterações do cliente | BLOCKED | USO-01 |
-| USO-04 | Exportação JSON, backup diário e envio dos orçamentos já salvos nos navegadores | BLOCKED | USO-02, USO-03, USO-06 |
-| USO-05 | Validação, publicação e smoke na VPS | BLOCKED | USO-04 |
+| USO-01 | API (`api/`), SQLite, carga inicial, senha do admin com troca obrigatória e exportação JSON | DONE | — |
+| USO-02 | Frontend: catálogo lendo a API; admin com login real, produtos, promoções e fotos gravando na API (testado localmente, fluxo completo em navegador headless) | DONE | — |
+| USO-03 | Compose da VPS com o container `api` (volume `dados/`), Nginx `/api/` com `Host` e `X-Forwarded-Host` e backup diário | BLOCKED | Assinatura do contrato; só local até lá |
+| USO-04 | Publicação na VPS e smoke (com pedido do responsável) | BLOCKED | USO-03 |
 
 ## Depois da apresentação
 

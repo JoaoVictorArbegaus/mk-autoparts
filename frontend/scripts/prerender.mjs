@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const { render, headHtml, rotas, validarDados, chaveRota } = await import(pathToFileURL(join(root, 'dist-ssr/entry-server.js')).href);
+const { render, headHtml, rotas, validarDados, chaveRota, produtosSemente } = await import(pathToFileURL(join(root, 'dist-ssr/entry-server.js')).href);
 
 // Validação dos dados (sdd_kit/03-domain-model.md): o build falha com qualquer erro.
 const erros = validarDados(caminho => existsSync(join(root, 'public', caminho)));
@@ -56,5 +56,8 @@ for (const caminho of rotas()) {
   n++;
 }
 await writeFile(join(root, 'dist/404.html'), await pagina('/404'));
+// Carga inicial da API (DEC-028), fora de dist/ (não é servida pelo site).
+await mkdir(join(root, 'dist-semente'), { recursive: true });
+await writeFile(join(root, 'dist-semente/produtos.json'), JSON.stringify(produtosSemente()));
 await rm(join(root, 'dist-ssr'), { recursive: true, force: true });
 console.log(`Pré-renderizado: ${n} rotas + 404.html`);

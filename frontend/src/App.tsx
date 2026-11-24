@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useSyncExternalStore } from 'react';
 import { LazyMotion, MotionConfig, domAnimation, useReducedMotion } from 'motion/react';
 import { ReactLenis, useLenis } from 'lenis/react';
 import { RouterProvider, resolverRota, useRouter } from './router';
@@ -11,6 +11,7 @@ import { AvisoAdicionado } from './components/AvisoAdicionado';
 import { Landing } from './pages/Landing';
 import { NaoEncontrado } from './pages/NaoEncontrado';
 import { metaDaRota } from './seo';
+import { assinarProdutos, estadoProdutos } from './content/catalogo';
 import { textos } from './content/site';
 import { aplicarParametroVendedor } from './rastreio/vendedor';
 import { registrarVisita } from './rastreio/eventos';
@@ -45,6 +46,8 @@ function Paginas() {
   const rota = resolverRota(caminho);
   const primeira = useRef(true);
   const reduzir = useReducedMotion();
+  // Produtos do servidor (DEC-028): redesenha as páginas quando a lista chega ou muda.
+  const produtos = useSyncExternalStore(assinarProdutos, estadoProdutos, () => 0);
 
   // Vendedor da sessão (?v=) em qualquer rota e a visita da sessão (RN-07, RN-08). O admin não gera eventos.
   useEffect(() => {
@@ -98,7 +101,7 @@ function Paginas() {
       <main id="conteudo" tabIndex={-1} data-rota={rota.nome}>
         {rota.nome === 'landing' && <Landing />}
         <Suspense fallback={null}>
-          {rota.nome === 'catalogo' && <Catalogo />}
+          {rota.nome === 'catalogo' && <Catalogo key={produtos >> 1} />}
           {rota.nome === 'produto' && <Produto slug={rota.slug} key={rota.slug} />}
           {rota.nome === 'orcamento' && <OrcamentoCliente />}
         </Suspense>

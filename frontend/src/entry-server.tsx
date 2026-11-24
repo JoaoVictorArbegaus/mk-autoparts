@@ -3,6 +3,7 @@ import { prerenderToNodeStream } from 'react-dom/static';
 import { App } from './App';
 import { headHtml } from './seo';
 import { listarProdutos } from './content/catalogo';
+import { produtos } from './content/produtos';
 import { validarDados } from './content/validar';
 import { caminhosAdmin, caminhosVendedor, resolverRota } from './router';
 
@@ -28,5 +29,8 @@ export function chaveRota(caminho: string) {
   const r = resolverRota(caminho);
   return r.nome === 'produto' ? `produto:${r.slug}` : r.nome === 'admin' ? `admin:${r.tela}` : r.nome === 'vendedor' ? `vendedor:${r.tela}` : r.nome;
 }
+
+/** Carga inicial da API (DEC-028): todos os produtos do build, inclusive os inativos. */
+export const produtosSemente = () => produtos;
 
 export { headHtml, validarDados };

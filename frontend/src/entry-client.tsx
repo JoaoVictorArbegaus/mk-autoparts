@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App';
 import { limparCaminho, resolverRota } from './router';
+import { carregarProdutosDoServidor } from './content/fonteProdutos';
 
 const root = document.getElementById('root')!;
 const caminho = limparCaminho(location.pathname);
@@ -23,3 +24,6 @@ else {
   root.textContent = '';
   createRoot(root).render(app);
 }
+
+// Produtos salvos no servidor (DEC-028), depois da hidratação com os produtos do build.
+void carregarProdutosDoServidor();

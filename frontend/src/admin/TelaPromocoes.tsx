@@ -45,15 +45,14 @@ function LinhaPromo({ p }: { p: Produto }) {
   const arte = artePromocao(p);
   const img = fotos[p.slug] ?? (arte ? arte.src400 : imagemProduto(p)?.src);
 
-  const salvar = (e: FormEvent) => {
+  const salvar = async (e: FormEvent) => {
     e.preventDefault();
     const v = numero(preco);
     const o = orig.trim() ? numero(orig) : undefined;
     if (!valido(v, o)) return setErro(t.invalido);
     if (!periodoOk(inicio, fim)) return setErro(t.periodoInvalido);
     setErro('');
-    definirPromocao(p.slug, montar(v, o, inicio, fim));
-    avisar(t.salvo);
+    if (await definirPromocao(p.slug, montar(v, o, inicio, fim))) avisar(t.salvo);
   };
 
   return (
@@ -91,9 +90,8 @@ function LinhaPromo({ p }: { p: Produto }) {
           type="button"
           className="adm-icone-btn"
           aria-label={`${t.remover}: ${p.nome}`}
-          onClick={() => {
-            definirPromocao(p.slug, undefined);
-            avisar(t.removido);
+          onClick={async () => {
+            if (await definirPromocao(p.slug, undefined)) avisar(t.removido);
           }}
         >
           <Icone nome="lixeira" tamanho={18} />
@@ -120,14 +118,14 @@ export function TelaPromocoes() {
   const [fim, setFim] = useState('');
   const [erro, setErro] = useState('');
 
-  const adicionar = (e: FormEvent) => {
+  const adicionar = async (e: FormEvent) => {
     e.preventDefault();
     const v = numero(preco);
     const o = orig.trim() ? numero(orig) : undefined;
     if (!slug || !valido(v, o)) return setErro(t.invalido);
     if (!periodoOk(inicio, fim)) return setErro(t.periodoInvalido);
     setErro('');
-    definirPromocao(slug, montar(v, o, inicio, fim));
+    if (!(await definirPromocao(slug, montar(v, o, inicio, fim)))) return;
     setSlug('');
     setPreco('');
     setOrig('');

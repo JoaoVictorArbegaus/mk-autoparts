@@ -23,7 +23,8 @@ type Lados = { ld: string; ldOrig: string; le: string; leOrig: string };
 export function TelaProdutoForm({ editar = false }: { editar?: boolean }) {
   const t = admin.form;
   const { busca, navegar, montado } = useRouter();
-  const { produtos, salvarProduto, avisar, fotos, definirFoto } = useAdmin();
+  const { produtos, salvarProduto, avisar, fotos } = useAdmin();
+  const [salvando, setSalvando] = useState(false);
   const slugAtual = useMemo(() => (editar ? new URLSearchParams(busca).get('slug') ?? '' : ''), [editar, busca]);
   const original = editar ? produtos.find(p => p.slug === slugAtual) : undefined;
 
@@ -85,8 +86,9 @@ export function TelaProdutoForm({ editar = false }: { editar?: boolean }) {
       }),
     );
 
-  const salvar = (e: FormEvent) => {
+  const salvar = async (e: FormEvent) => {
     e.preventDefault();
+    if (salvando) return;
     if (!nome.trim() || !categoria) {
       setErro(t.obrigatorio);
       return;
@@ -119,8 +121,10 @@ export function TelaProdutoForm({ editar = false }: { editar?: boolean }) {
       aplicacoes: aplicacoes.filter(a => a.montadora),
       ativo,
     };
-    salvarProduto(p, original?.slug);
-    if (foto.startsWith('blob:')) definirFoto(slug, foto);
+    setSalvando(true);
+    const ok = await salvarProduto(p, original?.slug, foto.startsWith('blob:') ? foto : undefined);
+    setSalvando(false);
+    if (!ok) return;
     avisar(t.salvo);
     navegar('/admin/produtos');
   };
@@ -253,7 +257,15 @@ export function TelaProdutoForm({ editar = false }: { editar?: boolean }) {
         <aside className="adm-form__lateral">
           <fieldset className="adm-bloco">
             <legend>{t.secoes.foto}</legend>
-            <FotoColavel nome={nome || 'novo produto'} aoTrocar={setFoto} avisar={avisar} className="adm-foto">
+            <FotoColavel
+              nome={nome || 'novo produto'}
+              aoTrocar={url => {
+                setFoto(url);
+                avisar(admin.fotoColar.pronta);
+              }}
+              avisar={avisar}
+              className="adm-foto"
+            >
               {foto ? <img src={foto} alt="" /> : <Icone nome="peca" tamanho={40} />}
             </FotoColavel>
             <label className="adm-btn adm-btn--fantasma adm-arquivo">
@@ -282,8 +294,8 @@ export function TelaProdutoForm({ editar = false }: { editar?: boolean }) {
             </p>
           )}
           <div className="adm-form__acoes">
-            <button type="submit" className="adm-btn adm-btn--primario">
-              {t.salvar}
+            <button type="submit" className="adm-btn adm-btn--primario" disabled={salvando} aria-busy={salvando}>
+              {salvando ? t.salvando : t.salvar}
             </button>
             <Link href="/admin/produtos" className="adm-btn adm-btn--fantasma">
               {t.cancelar}

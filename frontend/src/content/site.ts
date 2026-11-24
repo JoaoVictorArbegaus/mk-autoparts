@@ -287,6 +287,7 @@ export const textos = {
     semPreco: 'Preço e disponibilidade no orçamento pelo WhatsApp.',
     naoEncontradoTitulo: 'Produto não encontrado',
     naoEncontradoTexto: 'Esta peça não está no catálogo online. Procure outra no catálogo ou chame no WhatsApp.',
+    carregando: 'Carregando a peça…',
     voltarCatalogo: 'Ir para o catálogo',
   },
 

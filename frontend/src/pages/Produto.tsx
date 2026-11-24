@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from '../router';
-import { artePromocao, codigosOriginais, formatarPreco, obterCategoria, obterProduto, relacionados, rotuloAplicacao, temLados, type Lado } from '../content/catalogo';
+import { artePromocao, cargaConcluida, codigosOriginais, formatarPreco, obterCategoria, obterProduto, relacionados, rotuloAplicacao, temLados, type Lado } from '../content/catalogo';
 import { textos, whatsapp } from '../content/site';
 import { destinoWhatsApp, useOrcamento } from '../orcamento/OrcamentoContext';
 import { mensagemProduto, type Escolha } from '../orcamento/lista';
@@ -34,6 +34,17 @@ export function Produto({ slug }: { slug: string }) {
     const id = window.setTimeout(() => setFeito(false), 1800);
     return () => clearTimeout(id);
   }, [feito]);
+
+  // Produto novo, sem página pré-renderizada: espera a lista do servidor antes de dizer que não existe.
+  if (!p && !cargaConcluida()) {
+    return (
+      <section className="pagina-msg" aria-busy="true">
+        <div className="contido">
+          <p>{t.carregando}</p>
+        </div>
+      </section>
+    );
+  }
 
   if (!p) {
     return (

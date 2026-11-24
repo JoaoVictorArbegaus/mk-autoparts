@@ -1,15 +1,18 @@
-// Textos do admin de demonstração (DEC-015). Nada aqui é publicado no site público.
+// Textos do admin. Produtos, promoções e fotos salvam no servidor (DEC-028); vendedores e métricas
+// continuam de demonstração (DEC-015).
 export const admin = {
   // REU-22: trocar a foto colando (Ctrl+V) ou arrastando um arquivo.
   fotoColar: {
     rotulo: (nome: string) => `Foto de ${nome}: clique e cole uma imagem (Ctrl+V) para trocar`,
     dica: 'Clique e cole (Ctrl+V) uma imagem, ou arraste um arquivo para cá',
     ativo: 'Cole a imagem (Ctrl+V)',
-    trocada: (nome: string) => `Foto de ${nome} trocada (só nesta demonstração).`,
+    salva: (nome: string) => `Foto de ${nome} salva no site.`,
+    pronta: 'Foto trocada. Ela é enviada quando você salvar o produto.',
     naoImagem: 'O que foi colado não é uma imagem. Copie a foto e tente de novo.',
     dicaLista: 'Para trocar uma foto: copie a imagem, clique na foto do produto e cole (Ctrl+V).',
   },
-  selo: 'Demonstração: nada é salvo no site',
+  selo: 'Demonstração: nada aqui é salvo no site',
+  erroConexao: 'Sem conexão com o servidor. Confira a internet e tente de novo.',
   menu: [
     { tela: 'produtos', rotulo: 'Produtos', href: '/admin/produtos', icone: 'caixa' },
     { tela: 'promocoes', rotulo: 'Promoções', href: '/admin/promocoes', icone: 'filtro' },
@@ -24,10 +27,21 @@ export const admin = {
   login: {
     titulo: 'Acesso ao painel',
     apoio: 'Gerencie o catálogo, as promoções e os vendedores da MK Autoparts.',
-    aviso: 'Demonstração: entre com qualquer usuário e senha.',
+    entrando: 'Entrando…',
     usuario: 'Usuário',
     senha: 'Senha',
     entrar: 'Entrar',
+  },
+  criarSenha: {
+    titulo: 'Crie sua senha',
+    apoio: 'Primeiro acesso: troque a senha inicial antes de continuar. Quem usar o painel entra com a senha nova.',
+    nova: 'Nova senha',
+    repetir: 'Repita a nova senha',
+    diferentes: 'As duas senhas não são iguais.',
+    vazia: 'Digite a nova senha.',
+    salvar: 'Salvar senha',
+    salvando: 'Salvando…',
+    pronta: 'Senha criada.',
   },
   produtos: {
     titulo: 'Produtos',
@@ -45,8 +59,8 @@ export const admin = {
     editar: 'Editar',
     vazio: 'Nenhum produto com esses filtros.',
     contagem: (n: number, total: number) => `${n} de ${total} produtos`,
-    ativado: (nome: string) => `"${nome}" ativado (demonstração).`,
-    desativado: (nome: string) => `"${nome}" desativado (demonstração).`,
+    ativado: (nome: string) => `"${nome}" ativado no site.`,
+    desativado: (nome: string) => `"${nome}" desativado no site.`,
   },
   form: {
     tituloNovo: 'Novo produto',
@@ -72,11 +86,12 @@ export const admin = {
     remover: 'Remover',
     semAplicacao: 'Sem aplicação: a peça aparece como universal.',
     trocarFoto: 'Trocar foto',
-    fotoAviso: 'Prévia local: a foto não é enviada a lugar nenhum.',
+    fotoAviso: 'A foto é enviada ao salvar o produto.',
     ativo: 'Publicado no catálogo',
     salvar: 'Salvar',
     cancelar: 'Cancelar',
-    salvo: 'Produto salvo nesta demonstração (o site não muda).',
+    salvo: 'Produto salvo no site.',
+    salvando: 'Salvando…',
     obrigatorio: 'Preencha o nome e a categoria.',
   },
   promocoes: {
@@ -90,8 +105,8 @@ export const admin = {
     salvar: 'Salvar',
     remover: 'Remover promoção',
     vazio: 'Nenhum produto em promoção.',
-    salvo: 'Promoção salva nesta demonstração.',
-    removido: 'Promoção removida nesta demonstração.',
+    salvo: 'Promoção salva no site.',
+    removido: 'Promoção removida do site.',
     invalido: 'Escolha o produto e informe um preço maior que zero (e o preço "de" maior que ele).',
     arte: 'Com arte no carrossel',
     inicio: 'Início (opcional)',

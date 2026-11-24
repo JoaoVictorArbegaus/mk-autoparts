@@ -1,7 +1,7 @@
 /*
- * Admin de demonstração (DEC-015): layout de trabalho (menu lateral marinho, área clara), login
- * simulado e as telas. Fora da casca pública (sem cabeçalho, rodapé, Lenis nem rastreio).
- * Pré-renderiza só a estrutura; a sessão simulada é lida depois da montagem.
+ * Admin (DEC-015, DEC-028): layout de trabalho (menu lateral marinho, área clara), login com a senha
+ * do admin, criação da senha no primeiro acesso e as telas. Fora da casca pública (sem cabeçalho,
+ * rodapé, Lenis nem rastreio). Pré-renderiza só a estrutura; a sessão é lida depois da montagem.
  */
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useRouter, type TelaAdmin } from '../router';
@@ -23,7 +23,7 @@ export function Admin({ tela }: { tela: TelaAdmin }) {
 }
 
 function Casca({ tela }: { tela: TelaAdmin }) {
-  const { logado, aviso } = useAdmin();
+  const { logado, trocarSenha, aviso } = useAdmin();
   const { navegar } = useRouter();
 
   // Logado na tela de login: vai para Produtos. Fora do login sem sessão: mostra o login no lugar.
@@ -34,6 +34,7 @@ function Casca({ tela }: { tela: TelaAdmin }) {
   let conteudo;
   if (logado === null) conteudo = <div className="adm-carregando">{admin.carregando}</div>;
   else if (!logado || tela === 'login') conteudo = <Login />;
+  else if (trocarSenha) conteudo = <CriarSenha />;
   else conteudo = <Layout tela={tela} />;
 
   return (
@@ -41,8 +42,8 @@ function Casca({ tela }: { tela: TelaAdmin }) {
       {conteudo}
       <div className="adm-aviso" role="status" aria-live="polite">
         {aviso && (
-          <p key={aviso.id}>
-            <Icone nome="check" tamanho={18} />
+          <p key={aviso.id} className={aviso.erro ? 'adm-aviso--erro' : undefined}>
+            <Icone nome={aviso.erro ? 'alerta' : 'check'} tamanho={18} />
             {aviso.texto}
           </p>
         )}
@@ -66,9 +67,18 @@ function Login() {
   const t = admin.login;
   const [usuario, setUsuario] = useState('');
   const [senha, setSenha] = useState('');
-  const enviar = (e: FormEvent) => {
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const enviar = async (e: FormEvent) => {
     e.preventDefault();
-    entrar(usuario);
+    if (enviando) return;
+    setEnviando(true);
+    const falha = await entrar(usuario, senha);
+    setEnviando(false);
+    if (falha) {
+      setErro(falha);
+      return;
+    }
     if (caminho === '/admin') navegar('/admin/produtos', { substituir: true });
   };
   return (
@@ -77,7 +87,6 @@ function Login() {
         <img src="/img/marca/selo-160.webp" srcSet="/img/marca/selo-160.webp 1x, /img/marca/selo-320.webp 2x" alt="MK Autoparts" width={80} height={80} className="adm-login__logo" />
         <h1>{t.titulo}</h1>
         <p className="adm-login__apoio">{t.apoio}</p>
-        <Selo />
         <form onSubmit={enviar} className="adm-form">
           <label className="adm-campo">
             <span>{t.usuario}</span>
@@ -87,8 +96,62 @@ function Login() {
             <span>{t.senha}</span>
             <input type="password" value={senha} onChange={e => setSenha(e.target.value)} autoComplete="current-password" />
           </label>
-          <button type="submit" className="adm-btn adm-btn--primario adm-btn--largo">
-            {t.entrar}
+          {erro && (
+            <p className="adm-erro" role="alert">
+              {erro}
+            </p>
+          )}
+          <button type="submit" className="adm-btn adm-btn--primario adm-btn--largo" disabled={enviando} aria-busy={enviando}>
+            {enviando ? t.entrando : t.entrar}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/** Primeiro acesso (DEC-028): a senha inicial é trocada antes de usar o painel. Sem regra de tamanho. */
+function CriarSenha() {
+  const { criarSenha, avisar } = useAdmin();
+  const t = admin.criarSenha;
+  const [nova, setNova] = useState('');
+  const [repetir, setRepetir] = useState('');
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const enviar = async (e: FormEvent) => {
+    e.preventDefault();
+    if (enviando) return;
+    if (!nova) return setErro(t.vazia);
+    if (nova !== repetir) return setErro(t.diferentes);
+    setEnviando(true);
+    const falha = await criarSenha(nova);
+    setEnviando(false);
+    if (falha) return setErro(falha);
+    avisar(t.pronta);
+  };
+  return (
+    <div className="adm-login">
+      <div className="adm-login__cartao">
+        <img src="/img/marca/selo-160.webp" srcSet="/img/marca/selo-160.webp 1x, /img/marca/selo-320.webp 2x" alt="MK Autoparts" width={80} height={80} className="adm-login__logo" />
+        <h1>{t.titulo}</h1>
+        <p className="adm-login__apoio">{t.apoio}</p>
+        <form onSubmit={enviar} className="adm-form">
+          <input type="text" name="username" value="admin" autoComplete="username" readOnly hidden />
+          <label className="adm-campo">
+            <span>{t.nova}</span>
+            <input type="password" value={nova} onChange={e => setNova(e.target.value)} autoComplete="new-password" />
+          </label>
+          <label className="adm-campo">
+            <span>{t.repetir}</span>
+            <input type="password" value={repetir} onChange={e => setRepetir(e.target.value)} autoComplete="new-password" />
+          </label>
+          {erro && (
+            <p className="adm-erro" role="alert">
+              {erro}
+            </p>
+          )}
+          <button type="submit" className="adm-btn adm-btn--primario adm-btn--largo" disabled={enviando} aria-busy={enviando}>
+            {enviando ? t.salvando : t.salvar}
           </button>
         </form>
       </div>
@@ -143,7 +206,8 @@ function Layout({ tela }: { tela: TelaAdmin }) {
           <button type="button" className="adm-topo__menu" aria-label={menu ? admin.fecharMenu : admin.abrirMenu} aria-expanded={menu} onClick={() => setMenu(m => !m)}>
             <Icone nome={menu ? 'fechar' : 'menu'} tamanho={22} />
           </button>
-          <Selo />
+          {/* Vendedores e métricas continuam de demonstração; produtos e promoções salvam no site. */}
+          {(tela === 'vendedores' || tela === 'metricas') && <Selo />}
           <span className="adm-topo__usuario">
             <span aria-hidden="true">{(usuario || 'a').slice(0, 1).toUpperCase()}</span>
             {usuario}

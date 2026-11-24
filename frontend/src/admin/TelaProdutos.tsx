@@ -31,9 +31,8 @@ export function TelaProdutos() {
     });
   }, [produtos, q, cat, sit]);
 
-  const alternar = (p: Produto) => {
-    alternarAtivo(p.slug);
-    avisar(p.ativo ? t.desativado(p.nome) : t.ativado(p.nome));
+  const alternar = async (p: Produto) => {
+    if (await alternarAtivo(p.slug)) avisar(p.ativo ? t.desativado(p.nome) : t.ativado(p.nome));
   };
 
   return (
@@ -99,7 +98,9 @@ export function TelaProdutos() {
                 <span role="cell" className="adm-prod">
                   <FotoColavel
                     nome={p.nome}
-                    aoTrocar={url => definirFoto(p.slug, url)}
+                    aoTrocar={async url => {
+                      if (await definirFoto(p.slug, url)) avisar(admin.fotoColar.salva(p.nome));
+                    }}
                     avisar={avisar}
                     className={`adm-prod__foto${p.promocao && !fotos[p.slug] ? ' adm-prod__foto--escura' : ''}`}
                   >

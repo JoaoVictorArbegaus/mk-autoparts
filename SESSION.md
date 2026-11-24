@@ -41,8 +41,8 @@ pertencem ao `sdd_kit/`.
 
 ## Trabalho ativo
 
-- Uso real do protótipo (`DEC-028`, `docs/planejamento-uso-real.md`, `USO-*`): só plano.
-  Implementar depois da contraproposta da MK confirmada. Senha inicial nunca no repositório.
+- Uso real do protótipo (`DEC-028`, `docs/planejamento-uso-real.md`, `USO-*`): API em `api/`
+  pronta e testada só localmente (ver `api/README.md`); nada publicado até a assinatura do contrato.
 - Próxima reunião: aplicar as mudanças pedidas pela MK (hero com mosaico de produtos no
   lugar do caminhão, atendimento travado por link,
   rodízio, escolha de vendedor, painel `/vendedor` com preço, desconto, link, PDF e Word,

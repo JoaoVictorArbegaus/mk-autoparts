@@ -816,6 +816,9 @@
   flex: none;
   color: var(--vivid);
 }
+.adm-aviso p.adm-aviso--erro svg {
+  color: #ffa98a;
+}
 
 @media (min-width: 720px) {
   .adm-linha {

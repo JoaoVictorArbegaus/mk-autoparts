@@ -27,11 +27,50 @@ export function situacaoPromocao(promo: Promocao, hoje = hojeBrasilia()): 'agend
   return 'ativa';
 }
 
+/* ---------- Repositório em memória (DEC-028) ----------
+ * Começa com os produtos do build (pré-renderização e hidratação iguais) e é trocado pelos da API
+ * (`/api/produtos`) ao abrir o site, por `definirProdutos`. Quem desenha a página assina as mudanças.
+ */
+
 /** O site só mostra a promoção dentro do período; fora dele o produto aparece sem preço (RN-02). */
-const ativos = produtos
-  .filter(p => p.ativo)
-  .map(p => (p.promocao && situacaoPromocao(p.promocao) !== 'ativa' ? { ...p, promocao: undefined, artePromocao: undefined } : p));
-const porSlug = new Map(ativos.map(p => [p.slug, p]));
+const publicos = (lista: Produto[]) =>
+  lista.filter(p => p.ativo).map(p => (p.promocao && situacaoPromocao(p.promocao) !== 'ativa' ? { ...p, promocao: undefined, artePromocao: undefined } : p));
+
+let fonte: Produto[] = produtos;
+let ativos = publicos(fonte);
+let porSlug = new Map(ativos.map(p => [p.slug, p]));
+let versao = 0;
+let doServidor = false;
+const ouvintes = new Set<() => void>();
+const avisarOuvintes = () => ouvintes.forEach(f => f());
+
+/** Troca a lista (resposta da API ou produto salvo no admin). Lista igual não redesenha nada. */
+export function definirProdutos(lista: Produto[]) {
+  const mudou = JSON.stringify(lista) !== JSON.stringify(fonte);
+  doServidor = true;
+  if (mudou) {
+    fonte = lista;
+    ativos = publicos(fonte);
+    porSlug = new Map(ativos.map(p => [p.slug, p]));
+    versao += 1;
+  }
+  avisarOuvintes();
+}
+
+/** A carga da API terminou (com ou sem sucesso): produto que não existe pode mostrar "não encontrado". */
+export function concluirCarga() {
+  if (doServidor) return;
+  doServidor = true;
+  avisarOuvintes();
+}
+
+export const assinarProdutos = (f: () => void) => {
+  ouvintes.add(f);
+  return () => void ouvintes.delete(f);
+};
+/** Muda quando a lista muda ou a carga termina (snapshot do useSyncExternalStore; 0 no servidor). */
+export const estadoProdutos = () => versao * 2 + (doServidor ? 1 : 0);
+export const cargaConcluida = () => doServidor;
 
 export const listarProdutos = (): Produto[] => ativos;
 export const obterProduto = (slug: string): Produto | undefined => porSlug.get(slug);
@@ -65,6 +104,8 @@ export function relacionados(produto: Produto, limite = 4) {
 /** Os dados apontam para os recortes em PNG; o site serve as versões WebP otimizadas. */
 export function imagemProduto(p: Produto) {
   if (!p.imagem) return null;
+  // Foto enviada pelo admin (DEC-028): já é WebP/JPEG/PNG servido pela API, sem medidas conhecidas.
+  if (p.imagem.startsWith('/api/fotos/')) return { src: p.imagem, largura: 800, altura: 800 };
   const nome = p.imagem.replace(/^\/img\/produtos\//, '').replace(/\.(png|jpe?g)$/i, '');
   const dim = dimensoesImagens[nome];
   return { src: `/img/produtos/${nome}.webp`, largura: dim?.[0] ?? 400, altura: dim?.[1] ?? 300 };

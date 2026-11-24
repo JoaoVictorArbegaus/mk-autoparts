@@ -2,6 +2,8 @@
 node_modules/
 frontend/dist/
 frontend/dist-ssr/
+frontend/dist-semente/
+api/dados/
 deploy/vps/out/
 *.log
 *.tsbuildinfo
@@ -36,3 +38,6 @@ docs/Para-Socio-Orcamento/*
 !docs/Para-Socio-Orcamento/PADRAO-ORCAMENTO-PARA-O-SITE.md
 # Material do modelo do orçamento (especificação, exemplos e um orçamento real com dados de terceiros).
 docs/pfd-regras/
+
+# Contratos e documentos cadastrais (dados pessoais e de clientes): nunca entram no repositório público.
+contrato/
