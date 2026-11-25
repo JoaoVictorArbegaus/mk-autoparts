@@ -81,10 +81,41 @@ if ($LASTEXITCODE -ne 0) {
 $hash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
 [System.IO.File]::WriteAllText($checksumPath, "$hash  $archiveName`n")
 
+# Pacote da API (DEC-028): código, package.json e a carga inicial de produtos gerada pelo build.
+$apiRoot = Join-Path $repoRoot 'api'
+$semente = Join-Path $frontendRoot 'dist-semente\produtos.json'
+if (-not (Test-Path -LiteralPath $semente)) {
+    throw 'Build incompleto: falta dist-semente\produtos.json (carga inicial da API).'
+}
+$apiStage = Join-Path $outputRoot "api-stage-$ReleaseId"
+if (Test-Path -LiteralPath $apiStage) {
+    Remove-Item -LiteralPath $apiStage -Recurse -Force
+}
+New-Item -ItemType Directory -Force -Path (Join-Path $apiStage 'semente') | Out-Null
+Copy-Item -LiteralPath (Join-Path $apiRoot 'src') -Destination $apiStage -Recurse
+Copy-Item -LiteralPath (Join-Path $apiRoot 'package.json') -Destination $apiStage
+Copy-Item -LiteralPath $semente -Destination (Join-Path $apiStage 'semente\produtos.json')
+
+$apiArchiveName = "mk-autoparts-api-$ReleaseId.tar.gz"
+$apiArchivePath = Join-Path $outputRoot $apiArchiveName
+$apiChecksumPath = "$apiArchivePath.sha256"
+if (Test-Path -LiteralPath $apiArchivePath) {
+    Remove-Item -LiteralPath $apiArchivePath -Force
+}
+& tar.exe -C $apiStage -czf $apiArchivePath .
+if ($LASTEXITCODE -ne 0) {
+    throw 'Não foi possível gerar o pacote da API.'
+}
+Remove-Item -LiteralPath $apiStage -Recurse -Force
+$apiHash = (Get-FileHash -LiteralPath $apiArchivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+[System.IO.File]::WriteAllText($apiChecksumPath, "$apiHash  $apiArchiveName`n")
+
 [pscustomobject]@{
     ReleaseId = $ReleaseId
     SiteUrl = $SiteUrl
     Archive = $archivePath
     Checksum = $checksumPath
     Sha256 = $hash
+    ApiArchive = $apiArchivePath
+    ApiSha256 = $apiHash
 }

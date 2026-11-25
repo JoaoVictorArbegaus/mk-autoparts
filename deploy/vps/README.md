@@ -1,8 +1,9 @@
 # Publicação do MK Autoparts na VPS compartilhada
 
 Este pacote prepara a publicação temporária em
-`https://mkautoparts.jksoftware.com.br`. Ele não cria backend, banco ou persistência
-no servidor. O protótipo é público e não exige autenticação (`DEC-016`).
+`https://mkautoparts.jksoftware.com.br`. Desde `DEC-028`, inclui a API mínima de
+produtos e a senha do admin (seção "API do protótipo em uso real"). O site é público e
+não exige autenticação (`DEC-016`); só o admin tem senha.
 
 ## Topologia
 
@@ -175,6 +176,41 @@ Validar pelo hostname público:
 - assets com cache longo e HTML com `no-cache`;
 - console do navegador vazio e ausência de rolagem lateral no celular;
 - nenhum reinício ou mudança de saúde nas outras stacks.
+
+## API do protótipo em uso real (`DEC-028`)
+
+O serviço `api` do `compose.yml` guarda os produtos (com promoções e fotos) e a senha do
+admin. O Nginx do site encaminha `/api/` para ele (`mk-autoparts-api:8787`); nada é
+publicado no host.
+
+```text
+/opt/mksia/sites/mk-autoparts/
+├── api.env                     # só na VPS, chmod 600: ADMIN_SENHA_INICIAL=...
+├── api-releases/<release-id>/  # src/, package.json, semente/produtos.json
+├── current-api -> api-releases/<release-id>
+├── dados/                      # mk.sqlite e fotos/ (dono deploy, uid 1000)
+└── backups/dados/              # backup diário, 14 dias
+```
+
+- `New-Release.ps1` gera também `mk-autoparts-api-<release-id>.tar.gz` e o `.sha256`.
+  Conferir o SHA-256, extrair em `api-releases/<release-id>` e trocar `current-api`.
+- **Primeira instalação:** criar `dados/` e `api.env` (com `umask 077`); a senha inicial
+  nunca entra no Git. No primeiro start, a API grava os produtos da semente e a senha
+  inicial; o admin cria a senha nova no primeiro acesso.
+- O Nginx central precisa de `client_max_body_size 4m` no bloco do site (fotos até 3 MB),
+  como em `nginx/central-https.conf`.
+- **Subir ou atualizar:** `docker compose up -d` (recria só o que mudou). Para a API ler
+  um `current-api` novo: `docker compose up -d --force-recreate api`.
+- **Backup:** `scripts/backup-dados.sh` copiado para `deploy/backup-dados.sh`, no
+  crontab do `deploy`:
+  `20 2 * * * /opt/mksia/sites/mk-autoparts/deploy/backup-dados.sh >> /opt/mksia/sites/mk-autoparts/backups/dados/backup.log 2>&1 # mk-autoparts-dados-backup`.
+- **Restaurar:** `docker compose stop api`, extrair o pacote em `dados/` (substitui
+  `mk.sqlite` e `fotos/`), `docker compose start api`.
+- **Esqueceu a senha:** `docker compose exec api node src/redefinir-senha.ts` volta à
+  senha inicial e exige a troca de novo.
+- **Rollback:** apontar `current` (e, se preciso, `current-api`) à release anterior e
+  recriar o serviço. Uma release do site anterior a `DEC-028` não usa a API; os dados
+  continuam em `dados/`.
 
 ## Atualização e rollback
 

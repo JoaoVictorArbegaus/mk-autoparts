@@ -3,7 +3,7 @@ name: mk-autoparts
 services:
   web:
     # Mesmo digest já usado pelas landing pages da VPS; não depende de tag mutável.
-    image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    image: nginx@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3
     user: "101:101"
     entrypoint: ["nginx"]
     command: ["-g", "daemon off;"]
@@ -34,6 +34,56 @@ services:
       test:
         - CMD-SHELL
         - wget -q -O - http://127.0.0.1:8080/healthz 2>/dev/null | grep -qx ok
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    stop_grace_period: 10s
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # API do protótipo em uso real (DEC-028): produtos, fotos e senha do admin.
+  # Código da release em ./current-api; banco e fotos em ./dados (dono uid 1000).
+  # ./api.env existe só na VPS (chmod 600) e traz ADMIN_SENHA_INICIAL; nunca no Git.
+  api:
+    image: node@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+    user: "1000:1000"
+    working_dir: /app
+    command: ["node", "src/servidor.ts"]
+    restart: unless-stopped
+    read_only: true
+    init: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 64
+    mem_limit: 192m
+    cpus: "0.5"
+    tmpfs:
+      - /tmp:uid=1000,gid=1000,mode=0755,noexec,nosuid,nodev,size=8m
+    env_file:
+      - ./api.env
+    environment:
+      DADOS: /dados
+      SEMENTE: /app/semente/produtos.json
+      PORTA: "8787"
+    volumes:
+      - ./current-api:/app:ro
+      - ./dados:/dados
+    expose:
+      - "8787"
+    networks:
+      edge:
+        aliases:
+          - mk-autoparts-api
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O - http://127.0.0.1:8787/api/saude 2>/dev/null | grep -q '"ok":true'
       interval: 30s
       timeout: 5s
       retries: 3

@@ -54,8 +54,8 @@ Só os produtos passam para o servidor e só o admin ganha senha.
 | --- | --- | --- | --- |
 | USO-01 | API (`api/`), SQLite, carga inicial, senha do admin com troca obrigatória e exportação JSON | DONE | — |
 | USO-02 | Frontend: catálogo lendo a API; admin com login real, produtos, promoções e fotos gravando na API (testado localmente, fluxo completo em navegador headless) | DONE | — |
-| USO-03 | Compose da VPS com o container `api` (volume `dados/`), Nginx `/api/` com `Host` e `X-Forwarded-Host` e backup diário | BLOCKED | Assinatura do contrato; só local até lá |
-| USO-04 | Publicação na VPS e smoke (com pedido do responsável) | BLOCKED | USO-03 |
+| USO-03 | Compose da VPS com o container `api` (volume `dados/`), Nginx `/api/` com `Host` e `X-Forwarded-Host` e backup diário (validado em containers locais, com backup restaurado) | DONE | — |
+| USO-04 | Publicação na VPS e smoke (pedida pelo responsável) | IN_PROGRESS | — |
 
 ## Depois da apresentação
 
