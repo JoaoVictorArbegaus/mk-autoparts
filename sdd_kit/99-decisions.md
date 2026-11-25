@@ -515,7 +515,8 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
   navegador, o produto aparecia no site, na lista de orçamento e na área do vendedor; em
   outro navegador ou aparelho, não.
 - **Consequência:** Produtos cadastrados nesse teste continuam só no navegador em que foram
-  salvos, na chave `mk-produtos-locais-v1`, e não passam sozinhos para o servidor.
+  salvos, na chave `mk-produtos-locais-v1`, e não são migrados para o servidor: valem só os
+  cadastrados na versão com servidor (responsável).
 
 ### DEC-030 — Stack do sistema definitivo
 

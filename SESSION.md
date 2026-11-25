@@ -47,8 +47,8 @@ pertencem ao `sdd_kit/`.
   Etapa 1 aprovada (`DEC-030` a `DEC-032`). Etapa 2 aprovada: `sdd_kit/10`, `DEC-033` a
   `DEC-037`; endereços em `DEC-038`; falta o `/context` no item 5. Etapa 3 pausada até a MK
   usar o protótipo: PostgreSQL decidido (`DEC-039`); o que falta está em `sdd_kit/11`.
-- Uso real do protótipo (`DEC-028`): publicado. Pendentes USO-08 (primeiro acesso do admin),
-  USO-09 (produtos do teste no navegador) e USO-10 (exportar orçamentos) em `TASKS.md`.
+- Uso real do protótipo (`DEC-028`): publicado. Pendentes USO-08 (primeiro acesso do admin)
+  e USO-10 (exportar orçamentos) em `TASKS.md`. Produtos do teste no navegador não migram.
 - Próxima reunião: aplicar as mudanças pedidas pela MK (hero com mosaico de produtos no
   lugar do caminhão, atendimento travado por link,
   rodízio, escolha de vendedor, painel `/vendedor` com preço, desconto, link, PDF e Word,

@@ -54,7 +54,6 @@ admin. Runbook em `deploy/vps/README.md`.
 | ID | Tarefa | Estado | Para desbloquear |
 | --- | --- | --- | --- |
 | USO-08 | Primeiro acesso ao `/admin` na VPS: entrar com a senha inicial (só em `api.env` no servidor) e criar a senha nova | READY | Responsável |
-| USO-09 | Produtos que a MK cadastrou no teste do navegador (`DEC-029`, chave `mk-produtos-locais-v1`): confirmar se existem e, se sim, levá-los ao servidor | BLOCKED | Resposta do responsável |
 | USO-10 | Exportar os orçamentos guardados nos navegadores dos vendedores (`mk-orcamentos-v1`) para a importação no definitivo | BLOCKED | Formato da importação (etapa 3, `sdd_kit/11`) |
 
 ## Depois da apresentação
