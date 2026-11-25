@@ -25,6 +25,10 @@ uma skill no momento errado ou em conflito com o projeto (ex.: regra de uma skil
 React feita para Next.js num projeto Vite). Nunca é fonte de regras de negócio,
 identidade visual ou conteúdo da MK Autoparts.
 
+Exceção (`DEC-042`): o armazenamento de fotos do definitivo segue o da KiProdutos
+(Cloudflare R2, `catalogo/.../media/`). Consulte esse código só para leitura e só para
+essa parte.
+
 ## Autoridade e fontes de verdade
 
 - O pedido humano explícito prevalece sobre este arquivo.

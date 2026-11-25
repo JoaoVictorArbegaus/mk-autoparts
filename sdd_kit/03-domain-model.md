@@ -90,7 +90,9 @@ Todas as regras de data usam o fuso de Brasília (`America/Sao_Paulo`).
 
 Invariantes:
 
-- O código MK é único entre todos os produtos e todos os lados.
+- O código MK é único entre todos os produtos e todos os lados, comparado na forma da
+  busca (sem maiúsculas, acentos, espaços, hífens e pontos): `AB-12` e `ab 12` são o mesmo
+  código.
 - Um lado aparece no máximo uma vez; peça com lados não tem código sem lado.
 - Cada aplicação cita uma marca do veículo existente e, se tiver modelo, um modelo dela;
   ano inicial não passa do final. Sem aplicação, a peça aparece como "Aplicação universal:
@@ -98,7 +100,8 @@ Invariantes:
 - Promoção: preço maior que zero; preço original, se houver, maior que o preço; fim não
   antes do início; só em produto ativo; no máximo uma por produto. A situação (Agendada,
   Ativa, Encerrada) é calculada pelas datas, não gravada (`RN-02A`).
-- O produto não é apagado; sai do catálogo ao ser desativado.
+- O produto não é apagado; sai do catálogo ao ser desativado. Desativar o produto remove a
+  promoção dele (com a arte).
 
 ### Categoria (raiz)
 
@@ -157,7 +160,8 @@ Operações: cadastrar, desativar e reativar. Publica `VendedorCadastrado`,
    consumida, e o visitante passa a ser dele (origem "escolha").
 3. Sem vendedor da sessão e sem escolha, o da vez recebe, a vez é consumida, e o visitante
    passa a ser dele (origem "rodízio").
-4. Sem nenhum vendedor ativo, o pedido vai ao WhatsApp da empresa (`RN-05`), sem atribuir.
+4. Sem nenhum vendedor ativo, o pedido vai ao WhatsApp da empresa (`RN-05`), sem atribuir;
+   a forma é "empresa", sem vendedor que recebeu.
 5. O Engajamento finaliza o carrinho com o vendedor que recebeu e a forma, e registra
    `carrinho_finalizado`.
 6. O resultado é o WhatsApp do vendedor e a mensagem de `RN-05`.
@@ -173,7 +177,7 @@ Os passos 1 a 5 são gravados juntos: ou tudo, ou nada (ver
 | Campo | Regra |
 | --- | --- |
 | identificador público | Objeto de valor Identificador público; usado no link e no painel |
-| número | `ORC-0001`; sequencial e único em toda a MK; dado no primeiro salvamento; não muda |
+| número | `ORC-0001`; sequencial e único em toda a MK; dado no primeiro salvamento; não muda; pode pular um número se uma gravação falhar (não é documento fiscal) |
 | vendedor | Dono; não muda (nome e WhatsApp vêm do cadastro) |
 | código de venda | Texto até 20, opcional; gerado pela MK; vazio mostra "—" |
 | cliente | `{ tipo: PJ \| PF, razão social?, nome?, CPF ou CNPJ?, inscrição estadual?, e-mail?, telefone? }` |
@@ -255,7 +259,7 @@ visita e guardado pelo navegador. Não carrega dado pessoal (`12-security.md`,
 | itens | `{ produto, lado?, quantidade }` |
 | observação | Texto até 500 |
 | criação, última atividade | Data e hora |
-| finalização | Data e hora, cópia dos itens, vendedor que recebeu e forma (vendedor da sessão, rodízio ou escolha) |
+| finalização | Data e hora, vendedor que recebeu (nenhum na forma empresa) e forma (vendedor da sessão, rodízio, escolha ou empresa, quando não há vendedor ativo); os itens não mudam mais e são a cópia do que foi enviado |
 | passagem a não finalizado | Última atividade + 24 horas; calculada na leitura, não gravada (`DEC-033`) |
 
 - **Lista atual do visitante:** o carrinho mais recente dele. Mexer num carrinho
@@ -287,7 +291,7 @@ vendedor é a mesma, com o filtro fixo nele.
 | Campo | Regra |
 | --- | --- |
 | identificador | Interno |
-| usuário | Único |
+| usuário | Único, sem diferença de maiúsculas (`Admin` e `admin` são a mesma conta) |
 | papel | `Administrador` ou `Vendedor` |
 | vendedor | Obrigatório para Vendedor; opcional para Administrador; um vendedor tem no máximo uma conta |
 | bloqueada | Sem acesso a nenhuma área |

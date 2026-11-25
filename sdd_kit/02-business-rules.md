@@ -170,8 +170,8 @@ no navegador, com uma base fictícia somada às ações da demonstração (`DEC-
   data de criação e de última atividade.
 - **Finalizado:** o visitante clicou em "Solicitar orçamento" ou "Enviar pelo WhatsApp"
   (`DEC-031`). Guarda-se uma cópia dos itens nesse momento, o vendedor que recebeu o
-  pedido e a forma de atendimento (vendedor da sessão, rodízio ou escolha), e o WhatsApp é aberto
-  (`RN-05`).
+  pedido e a forma de atendimento (vendedor da sessão, rodízio, escolha ou empresa, quando
+  não há vendedor ativo), e o WhatsApp é aberto (`RN-05`).
 - Depois de finalizado, a lista continua visível; qualquer alteração nela abre um novo
   carrinho com os mesmos itens.
 - **Não finalizado:** carrinho com itens, sem envio e sem atividade há **24 horas**

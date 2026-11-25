@@ -26,7 +26,8 @@
 Rotas do protótipo. No definitivo (`DEC-038`), `/admin/*` passa à raiz de
 `painel.mkautoparts.com.br` (ex.: `/admin/produtos` → `/produtos`), `/vendedor/*` à raiz
 de `vendas.mkautoparts.com.br`, e `/painel` deixa de existir; as demais ficam em
-`mkautoparts.com.br`.
+`mkautoparts.com.br`. No definitivo, `/orcamento` também reconhece o link do protótipo
+(orçamento codificado) e redireciona para o link novo do orçamento importado (`DEC-053`).
 
 | Rota | Conteúdo |
 | --- | --- |

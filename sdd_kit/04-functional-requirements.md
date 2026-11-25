@@ -200,7 +200,9 @@ O que o protótipo simula e o definitivo precisa fazer de verdade (regras em
 ## Orçamento aberto pelo cliente (`/orcamento`, `RN-13`)
 
 - **RF-59** Link inválido, expirado ou excluído não mostra o orçamento: mostra a
-  mensagem do caso e leva ao vendedor dono ("Falar com `<nome>`") ou ao catálogo.
+  mensagem do caso e leva ao vendedor dono ("Falar com `<nome>`") ou ao catálogo. No
+  definitivo, o link do protótipo redireciona para o link novo do orçamento importado e,
+  sem correspondente, é tratado como inválido (`DEC-053`).
 - **RF-60** O cliente pode trocar o lado das peças sem preço do vendedor e baixar o
   orçamento em PDF, sem os dados pessoais que não vão no link; cada alteração vira um
   aviso para o vendedor com o que mudou.

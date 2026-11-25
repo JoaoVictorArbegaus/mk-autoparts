@@ -37,3 +37,11 @@ obrigatória da senha inicial (que fica só no servidor), cookie `HttpOnly`/`Sec
 ## Produto definitivo
 
 Definida na etapa 5 de `docs/PLANO-DE-SKILLS.md`, junto com o backend e o painel.
+
+Já decidido:
+
+- **Fotos (`DEC-042`):** só o administrador envia. O backend confere o tipo pela
+  assinatura do arquivo (JPEG, PNG ou WebP), nunca pelo nome ou pelo cabeçalho, e recusa
+  acima de 10 MB. O arquivo entra pelo bucket privado e só depois vai ao público, com
+  chave aleatória. A chave de acesso e o segredo do R2 ficam só em variável de ambiente no
+  servidor, nunca no repositório nem no frontend, com permissão só nos dois buckets.

@@ -47,7 +47,7 @@ Fontes lidas: `GUIA-DE-USO.md`, `CUIDADOS-AO-ESCOLHER-SKILLS.md`, `CUSTO-E-ATIVA
 | 0. Inventário do protótipo | nenhuma (leitura de `frontend/src/` e `sdd_kit/04`) | Lista de funcionalidades obrigatórias em `sdd_kit/04` |
 | 1. Escopo e regras de negócio | `brainstorming` + `domain-driven-design` | `sdd_kit/01`, `02`, `03`, `06`; decisão da stack em `99` |
 | 2. Arquitetura | `clean-architecture` (+ avaliar `spring-modulith`) | `sdd_kit/10`, `99` |
-| 3. Banco | `jpa-patterns` + `domain-driven-design` | `sdd_kit/11` (tabelas, Flyway, importação do JSON de `DEC-028`) |
+| 3. Banco | `jpa-patterns` + `domain-driven-design`; consulta só de leitura, na biblioteca do laboratório, à seção "Relational Database Schema (Flyway)" de `conventions`, a `spring-boot/references/data.md` (Flyway) e a `testing-patterns` (Testcontainers). Não há skill específica de banco no laboratório | `sdd_kit/11` (tabelas, Flyway, importação do JSON de `DEC-028`) |
 | 4. Contrato da API | `api-contract-review` + `problem-details-rfc9457` | `sdd_kit/07` |
 | 5. Segurança e LGPD | `spring-security-review` (modo revisão do desenho) | `sdd_kit/12` |
 | 6. Administração e infraestrutura | `brainstorming` | `sdd_kit/09`, `13` |
@@ -66,6 +66,9 @@ Fontes lidas: `GUIA-DE-USO.md`, `CUIDADOS-AO-ESCOLHER-SKILLS.md`, `CUSTO-E-ATIVA
 | Bug | `systematic-debugging` | a da área (ex.: `jpa-patterns` para N+1) | `caveman-review` |
 | Correção pequena | nenhuma | só a da área | — |
 | Final do projeto | — | — | `security-audit` |
+
+> **Aviso, antes da fase de código:** configurar o MCP da Cloudflare para o R2 das fotos
+> (`DEC-042`, `sdd_kit/13-infrastructure.md`). Pedir ao responsável o acesso à conta.
 
 ## 3. Descartadas
 
@@ -88,11 +91,11 @@ Fontes lidas: `GUIA-DE-USO.md`, `CUIDADOS-AO-ESCOLHER-SKILLS.md`, `CUSTO-E-ATIVA
 | `api-contract-review` | Contrato próprio em `sdd_kit/07` | Decidir versionamento na etapa 4 |
 | `spring-modulith` | Dependência nova exige registro | Entra só para verificar os módulos, registrado em `DEC-034` |
 | `clean-architecture` | Casos de uso sem framework | Adaptar: a aplicação usa `@Service` e `@Transactional`; o domínio fica puro (`DEC-033`) |
+| `conventions` | Chave primária `identity` (`GenerationType.IDENTITY`) | Adaptar: UUID gerado na aplicação (`DEC-044`); o resto da seção de Flyway vale |
 
 ## 5. Custo
 
-- `/context` antes (linha Skills): não medido.
-- `/context` depois:
+- `/context` (linha Skills): não medido, antes nem depois (responsável dispensou).
 - Estimativa das 3 skills copiadas (descrições ÷ 4): ~320 tokens por requisição.
 - Skills nunca chamadas após 2 semanas (`/skill-doctor`): desativar.
 

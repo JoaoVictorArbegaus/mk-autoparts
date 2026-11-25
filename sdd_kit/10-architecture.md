@@ -88,13 +88,14 @@ navegador ── site estático (Vite + React, pré-renderizado) ──┐
 
 Cada contexto de `DEC-032` é um módulo, isto é, um subpacote direto do pacote raiz da
 aplicação (nome definido na criação do projeto). Um sexto módulo, `nucleo`, guarda os
-objetos de valor comuns.
+objetos de valor comuns, e um sétimo, `fotos`, o armazenamento das fotos (`DEC-042`).
 
 | Módulo | Contém | Depende de |
 | --- | --- | --- |
 | `nucleo` | Objetos de valor de `03-domain-model.md` usados por mais de um contexto: Dinheiro, Percentual, Quantidade, Lado, Slug, Código MK, WhatsApp, Período, Identificador público. Sem Spring, sem estado, sem serviços | — |
-| `catalogo` | Produto, Categoria, Montadora, promoções, fotos | `nucleo` |
-| `atendimento` | Vendedor, Fila do rodízio, Atribuição | `nucleo` |
+| `fotos` | Armazenamento das fotos no R2 (`DEC-042`): porta, adaptador, validação do arquivo e limpeza diária | `nucleo` |
+| `catalogo` | Produto, Categoria, Montadora, promoções, endereço das fotos e artes | `nucleo`, `fotos` |
+| `atendimento` | Vendedor (com o endereço da foto), Fila do rodízio, Atribuição | `nucleo`, `fotos` |
 | `contas` | Conta, login, papéis, configuração do Spring Security, usuário conectado | `nucleo`, `atendimento` |
 | `orcamento` | Orçamento, link, versão do cliente, avisos, geração do PDF | `nucleo`, `catalogo`, `atendimento`, `contas` |
 | `engajamento` | Visitante, Carrinho, Evento, Métricas, caso de uso do pedido de orçamento | `nucleo`, `catalogo`, `atendimento`, `contas` |
@@ -103,8 +104,9 @@ objetos de valor comuns.
 orcamento    ──► catalogo, atendimento, contas
 engajamento  ──► catalogo, atendimento, contas
 contas       ──► atendimento
-catalogo     ──► (só nucleo)
-atendimento  ──► (só nucleo)
+catalogo     ──► fotos
+atendimento  ──► fotos
+fotos        ──► (só nucleo)
 todos        ──► nucleo
 ```
 
@@ -161,6 +163,7 @@ Separação entre regra e banco, por agregado (opção C de `DEC-033`):
 | Evento | Direto: registro só acrescentado |
 | Métricas | Consulta SQL de leitura, por porta própria; sem agregado |
 | Conta | Domínio puro |
+| Fotos | Sem agregado: porta, adaptador R2 e limpeza diária (`DEC-042`) |
 
 Um agregado novo segue a mesma pergunta: tem invariante além de unicidade? Domínio puro.
 Não tem? Direto.
@@ -194,7 +197,8 @@ Não tem? Direto.
 | `VendedorDesativado` | `atendimento` | `contas` (corta o acesso) |
 | `AlteracaoDoClienteRegistrada` | `orcamento` | O próprio `orcamento` (aviso no painel do vendedor) |
 
-- **Disputa nos demais pontos** (`03-domain-model.md`): carrinho e orçamento têm versão
+- **Disputa nos demais pontos** (`03-domain-model.md`): carrinho, orçamento e produto
+  (dois administradores, `DEC-046`) têm versão
   (bloqueio otimista). No carrinho, o servidor repete a gravação quando duas abas mexem
   juntas. No orçamento, o conflito devolve a versão atual, e o cliente a recebe antes de
   continuar. A atribuição não precisa de versão: vale a última (`RN-07`).
@@ -266,6 +270,31 @@ O navegador barra janela aberta depois de uma espera de rede. Por isso:
   o Chromium passa a ficar aberto enquanto há uso e fecha depois de alguns minutos parado.
   A troca fica dentro do adaptador de PDF, sem mudar o resto.
 
+### Fotos (`DEC-042`)
+
+- **Módulo `fotos`:** porta de armazenamento, adaptador R2 (`fotos/adaptador/r2/`, AWS
+  SDK v2), validação do arquivo e limpeza diária. Depende só do `nucleo`. O `catalogo`
+  (foto do produto, arte da promoção) e o `atendimento` (foto do vendedor) usam a API
+  pública dele e guardam só a URL pública.
+- **API pública:** enviar (pasta, identificador do dono, arquivo) → URL pública; apagar
+  (URL); e a interface `FotosEmUso`, que o `catalogo` e o `atendimento` implementam para a
+  limpeza saber quais URLs estão gravadas. A interface fica no `fotos` e é implementada
+  fora dele (inversão de dependência), então não há ciclo.
+- **Troca de foto:**
+  1. o painel envia o arquivo; o `fotos` confere o tipo pela assinatura (JPEG, PNG ou
+     WebP) e o tamanho (até 10 MB), grava no bucket privado e copia para o público;
+  2. o caso de uso do `catalogo` ou do `atendimento` grava a URL nova na transação dele;
+     se a gravação falha, apaga o arquivo novo;
+  3. depois que a transação confirma, apaga o arquivo anterior.
+  O R2 fica fora da transação do banco: os passos 2 e 3 são feitos no melhor esforço, e a
+  limpeza diária cobre o que sobrar.
+- **Limpeza diária** (`@Scheduled`, de madrugada): lista os arquivos das pastas
+  gerenciadas, tira os que estão em uso e apaga os que têm mais de 24 horas. As 24 horas
+  protegem o arquivo já enviado cujo produto ou vendedor ainda não foi salvo. Se a leitura
+  falha, nada é apagado.
+- Sem vídeo, sem envio em partes e sem URL pré-assinada. Categorias e imagens do site
+  continuam no build (`public/img/`).
+
 ### Verificação da arquitetura
 
 - Domínio puro testado sem Spring nem banco.
@@ -277,9 +306,9 @@ O navegador barra janela aberta depois de uma espera de rede. Por isso:
 
 ### Fica para as próximas etapas
 
-- **Banco (`11`):** tabelas, trava da fila, versões, migrações, importação de `DEC-028`.
+- **Banco (`11`):** feito na etapa 3 (`DEC-039` a `DEC-053`).
 - **API (`07`):** rotas, formato de erro, catálogo público com cache, PDF.
 - **Segurança (`12`):** login, sessões e o corte de acesso na desativação; acesso de uso
   único do PDF; limites da rota pública do PDF; identificador anônimo e retenção.
 - **Infraestrutura (`13`):** containers, imagem do backend com o Chromium, atualização do
-  Chromium e do Playwright, backup.
+  Chromium e do Playwright, backup; conta, buckets e domínio do R2 (`DEC-042`).

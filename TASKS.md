@@ -54,7 +54,7 @@ admin. Runbook em `deploy/vps/README.md`.
 | ID | Tarefa | Estado | Para desbloquear |
 | --- | --- | --- | --- |
 | USO-08 | Primeiro acesso ao `/admin` na VPS: entrar com a senha inicial (só em `api.env` no servidor) e criar a senha nova | READY | Responsável |
-| USO-10 | Exportar os orçamentos guardados nos navegadores dos vendedores (`mk-orcamentos-v1`) para a importação no definitivo | BLOCKED | Formato da importação (etapa 3, `sdd_kit/11`) |
+| USO-10 | Exportar os orçamentos guardados nos navegadores dos vendedores (`mk-orcamentos-v1`) para a importação no definitivo, no tipo `Orcamento` do protótipo (`DEC-041`); formato final do arquivo e fotos decididos ao fazer | READY | — |
 
 ## Depois da apresentação
 
@@ -63,7 +63,7 @@ admin. Runbook em `deploy/vps/README.md`.
   no servidor, métricas, backend, painel, banco, segurança, LGPD, infraestrutura)
   a partir de `DEC-009`, `DEC-011`, `DEC-015` e das respostas do contratante,
   pelas etapas de `docs/PLANO-DE-SKILLS.md` (etapas 1 e 2 feitas: `DEC-030` a `DEC-038`;
-  etapa 3 pausada com `DEC-039`, o que falta em `sdd_kit/11`).
+  etapa 3 concluída com `DEC-039` a `DEC-053`, em `sdd_kit/11`).
 
 ## Regras de manutenção
 

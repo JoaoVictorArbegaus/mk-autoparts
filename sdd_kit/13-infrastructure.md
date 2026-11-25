@@ -42,5 +42,13 @@ Backup diário pelo crontab do usuário `deploy` (`deploy/vps/scripts/backup-dad
   para os links e QRs enviados durante o uso real continuarem valendo.
 - Registro do domínio e DNS: com o responsável.
 - Banco: PostgreSQL (`DEC-039`).
-- Hospedagem, containers, mídia e backup são decididos na etapa 6 de
-  `docs/PLANO-DE-SKILLS.md`.
+- Fotos: Cloudflare R2 (`DEC-042`), com um bucket privado de entrada e um público servido
+  por um domínio próprio do bucket. O nginx do painel aceita até 10 MB no envio de foto
+  (no protótipo, o Nginx central aceita 4 MB). Os arquivos do R2 não entram no backup da
+  VPS; se precisam de cópia, decide a etapa 6.
+- Hospedagem, containers e backup são decididos na etapa 6 de `docs/PLANO-DE-SKILLS.md`,
+  junto com a conta da Cloudflare, o domínio público do bucket e as credenciais do R2.
+
+> **Aviso, antes de codificar:** configurar o MCP da Cloudflare para criar e conferir os
+> buckets do R2, o domínio público e as credenciais. Pedir ao responsável o acesso à
+> conta.

@@ -750,3 +750,286 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
   Flyway e no Hibernate.
 - **Consequência:** `11-database.md` parte desta decisão. O SQLite de `DEC-028`, se for
   usado, é só a origem da importação.
+
+### DEC-040 — Sem chave estrangeira entre módulos
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas:**
+  - **Chave estrangeira também entre módulos:** o banco barra um identificador
+    inexistente mesmo com erro no código, mas a migração de um módulo passa a depender da
+    tabela de outro (a ordem do Flyway prende os módulos) e a entidade fica tentada a usar
+    `@ManyToOne` entre módulos, contra `DEC-033`.
+  - **Sem chave estrangeira entre módulos (escolhida).**
+- **Decisão:** Dentro do módulo, chave estrangeira normal. Entre módulos, a tabela guarda
+  só o identificador do agregado do outro módulo, numa coluna `uuid` simples, sem
+  `@ManyToOne`. O caso de uso confere a existência pela API pública do outro módulo antes
+  de gravar.
+- **Motivo:** Produto e vendedor nunca são apagados, só desativados, então a referência
+  não quebra. Mantém cada módulo dono das próprias tabelas e nenhum carregamento
+  preguiçoso atravessa a fronteira dos módulos.
+- **Consequência:** `11-database.md`. Fica livre a escolha de um schema por módulo e de
+  migrações por módulo.
+
+### DEC-041 — Importação pelo JSON nos tipos do protótipo
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas:**
+  - **Ler o arquivo SQLite da ponte direto:** prende a importação ao esquema interno de
+    `DEC-028`, exige o driver do SQLite no Java só para isso e não cobre os orçamentos, que
+    estão no navegador.
+  - **Formato de troca novo, no desenho do definitivo:** mexe no protótipo em uso e o
+    formato poderia mudar até o fim da etapa 3.
+  - **JSON nos tipos do protótipo (escolhida).**
+- **Decisão:** Os produtos vêm de `GET /api/exportar` e os orçamentos de uma exportação no
+  navegador de cada vendedor (`USO-10`), nos tipos `Produto` e `Orcamento` do protótipo. No
+  definitivo, um adaptador de importação traduz esses tipos para o domínio.
+- **Motivo:** É o caminho mais simples. O JSON é gerado e consumido por nós, então o
+  formato se ajusta ao que a importação precisar; os detalhes ficam para quando a
+  exportação for feita (responsável).
+- **Consequência:** `11-database.md`. As tabelas do definitivo não herdam o formato do
+  protótipo. As fotos enviadas pelo admin não vão no JSON (só o endereço): a importação as
+  envia ao R2 com chaves novas (`DEC-042`), e como os arquivos de `dados/fotos/` chegam à
+  importação é decidido com a exportação.
+
+### DEC-042 — Fotos no Cloudflare R2, como na KiProdutos
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`). Exceção
+  explícita a "a KiProdutos não é modelo" (`AGENTS.md`), só para o armazenamento de fotos.
+- **Contexto:** No protótipo em uso real, as fotos ficam numa pasta da VPS (`DEC-028`). O
+  responsável pediu, para o definitivo, o mesmo armazenamento da KiProdutos
+  (`catalogo/.../media/`, consultado só para leitura).
+- **Decisão:**
+  - Foto do produto, arte da promoção e foto do vendedor ficam no Cloudflare R2, pela API
+    compatível com S3: AWS SDK for Java v2, módulos `s3` e `url-connection-client`
+    (Apache 2.0), sem o cliente HTTP do CRT.
+  - Dois buckets: um privado de entrada e um público. O backend recebe o arquivo, confere o
+    tipo pela assinatura (JPEG, PNG ou WebP) e o tamanho (até 10 MB), grava no privado e
+    copia para o público.
+  - Chave nova a cada envio, nunca reaproveitada: `produtos/<id>/fotos/<uuid>.<ext>`,
+    `produtos/<id>/artes/<uuid>.<ext>` e `vendedores/<id>/fotos/<uuid>.<ext>`, servidas com
+    `Cache-Control: public, max-age=604800, immutable`.
+  - O banco guarda a URL pública. A foto anterior é apagada logo depois de a gravação
+    confirmar; uma limpeza diária apaga as fotos sem referência com mais de 24 horas.
+  - Sem vídeo, sem envio em partes e sem URL pré-assinada.
+  - Módulo próprio `fotos` (`10-architecture.md`).
+- **Motivo:** O desenho já funciona na KiProdutos. A saída do R2 é gratuita, e o uso da MK
+  (107 produtos, 8 vendedores, poucos MB) fica bem abaixo do plano gratuito (10 GB por
+  mês). O limite de 10 MB evita barrar uma imagem um pouco maior (responsável).
+- **Consequência:** `10-architecture.md` (módulo e fluxo), `11-database.md` (colunas),
+  `12-security.md` (validação e credenciais), `13-infrastructure.md` (buckets) e
+  `AGENTS.md` (exceção). Conta da Cloudflare, domínio público do bucket e credenciais ficam
+  para a etapa 6. **Antes do código:** configurar o MCP da Cloudflare e confirmar no
+  boletim AWS 2026-043 que a versão do SDK escolhida está fora do CVE-2026-12043 (CRT).
+
+### DEC-043 — Orçamento e carrinho em tabelas normalizadas
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Contexto:** A MK usou o protótipo, aprovou o orçamento como está e quer no definitivo
+  tudo o que o protótipo faz. O orçamento tem muitos dados opcionais, e o responsável quer
+  que o banco deixe claro o que é obrigatório.
+- **Alternativas consideradas:**
+  - **Corpo em `jsonb` com colunas só para o que é filtrado** (vendedor, estado, número,
+    datas): menos tabelas e mapeamento simples, mas o banco não garante tipo nem
+    obrigatoriedade, e as métricas por produto teriam de abrir o JSON.
+  - **Híbrido** (raiz e itens normalizados, listas menores em `jsonb`): duas formas de
+    gravar no mesmo agregado, sem ganho real.
+  - **Tabelas normalizadas (escolhida).**
+- **Decisão:** Objetos de valor de um para um viram colunas da tabela da raiz; listas viram
+  tabelas filhas com posição; `NOT NULL` e `CHECK` repetem as invariantes que dependem só
+  da linha; valores em `numeric`, sem totais gravados; versão só na raiz, que sobe a cada
+  gravação; itens substituídos inteiros ao salvar; os itens do carrinho finalizado são a
+  própria cópia da finalização. Detalhes em `11-database.md`.
+- **Motivo:** O banco passa a dizer o que é obrigatório. As métricas por produto e por
+  carrinho saem em SQL direto (`DEC-033`). Uma mudança de campo, como as decisões fiscais
+  pendentes (`PEND-035`), vira uma migração do Flyway, de custo baixo.
+- **Consequência:** `11-database.md`. As colunas exatas ficam no item de tabelas de
+  `11-database.md`.
+
+### DEC-044 — Identificadores UUID gerados na aplicação
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas:**
+  - **UUID gerado pelo banco** (`default gen_random_uuid()`): o identificador só existe
+    depois do `INSERT`, e o domínio teria um estado "sem identificador", o que enfraquece
+    as invariantes e os eventos.
+  - **Sequência numérica** (`bigint` `identity`, o padrão da skill `conventions`): menor e
+    legível, mas contraria as colunas `uuid` de `DEC-040` e também só existe depois do
+    `INSERT`.
+  - **UUID gerado na aplicação (escolhida).**
+- **Decisão:** Toda raiz de agregado e todo registro independente têm chave primária
+  `uuid`, gerada pela aplicação com `UUID.randomUUID()` quando nascem, inclusive
+  Categoria, Montadora e Evento. Tabela filha usa chave composta pela raiz. O identificador
+  público e o número `ORC-` continuam separados.
+- **Motivo:** O domínio puro cria o agregado já com o identificador, usado nos eventos e na
+  chave da foto no R2 (`DEC-042`). Uma regra só, sem dependência nova; na escala da MK, o
+  índice com valores aleatórios não pesa.
+- **Consequência:** `11-database.md` (inclui o cuidado do Spring Data com identificador
+  atribuído). Diverge da skill `conventions`, registrado em `docs/PLANO-DE-SKILLS.md`.
+
+### DEC-045 — Um schema do PostgreSQL por módulo
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas:**
+  - **Um schema só (`public`), com o módulo como prefixo da tabela:** padrão do Hibernate e
+    do Flyway, sem configuração, mas o dono da tabela fica só na convenção do nome, e
+    permissão, cópia ou limpeza de um módulo vira uma lista de tabelas.
+  - **Um schema por módulo (escolhida).**
+- **Decisão:** Schemas `catalogo`, `atendimento`, `orcamento`, `engajamento` e `contas`,
+  criados pelo Flyway, com um histórico de migrações só. Entidades com
+  `@Table(schema = "...")` e SQL sempre com o nome qualificado.
+- **Motivo:** Permissão de leitura por módulo com um `GRANT` (ex.: uma ferramenta de
+  relatório lendo só o `engajamento`, sem ver senhas nem CPF), cópia ou limpeza de um
+  módulo só (`pg_dump -n`, refazer a importação) e o dono de cada tabela visível no banco,
+  reforçando `DEC-040`. O backend usa um usuário só, então o schema mostra a fronteira,
+  mas não impede um SQL entre módulos.
+- **Consequência:** `11-database.md`. A organização das migrações por módulo fica no item
+  do Flyway.
+
+### DEC-046 — Tabelas do catálogo
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Decisão:** Tabelas `categoria`, `montadora`, `modelo`, `produto`, `produto_lado`,
+  `codigo_mk` e `aplicacao` no schema `catalogo` (`11-database.md`), com estas escolhas:
+  - o código MK fica numa tabela só, com chave na forma normalizada da busca (`AB-12` e
+    `ab 12` são o mesmo código), para o banco garantir a unicidade entre produtos e lados;
+  - a promoção são colunas do produto, a arte faz parte dela, e só produto ativo tem
+    promoção: desativar o produto remove a promoção;
+  - o produto tem versão (bloqueio otimista), para dois administradores não sobrescreverem
+    a mesma edição; isso também dispensa o `Persistable` (`DEC-044`);
+  - sem coluna de ordem (a lista do admin usa a data de criação) e códigos originais em
+    `text[]`.
+- **Motivo:** Unicidade e regras de linha garantidas no banco (`DEC-043`). No protótipo, a
+  arte é um campo separado e a busca já trata os códigos normalizados como iguais.
+- **Consequência:** `11-database.md`, `03-domain-model.md` (unicidade normalizada e
+  desativação) e `10-architecture.md` (versão do produto).
+
+### DEC-047 — Tabelas do atendimento
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas** (fila do rodízio):
+  - **Lista inteira numa coluna `uuid[]` da linha da fila:** uma tabela só, mas o banco não
+    barra vendedor repetido.
+  - **Linha travada mais tabela de posições (escolhida).**
+- **Decisão:** Tabelas `vendedor`, `fila`, `fila_vendedor` e `atribuicao` no schema
+  `atendimento` (`11-database.md`). A fila é travada numa linha só, e a posição só cresce
+  (consumir a vez = maior posição + 1), sem renumeração. A atribuição é uma linha por
+  visitante, substituída a cada atribuição, sem histórico. O vendedor tem versão. O
+  visitante fica em `text` até a etapa 5 definir o formato.
+- **Motivo:** Garante no banco que ninguém aparece duas vezes na fila e mantém a trava de
+  `DEC-033`. As métricas não precisam do histórico de atribuições, porque o carrinho e os
+  eventos já gravam o vendedor e a forma.
+- **Consequência:** `11-database.md`. A retenção das atribuições anônimas fica para a
+  etapa 5 (`PEND-025`).
+
+### DEC-048 — Tabelas do orçamento
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas** (número do orçamento):
+  - **Contador numa linha travada, sem pulos:** cada orçamento novo espera o anterior
+    terminar de gravar.
+  - **Sequência do banco (escolhida):** pode pular um número se uma gravação falhar.
+- **Decisão:** Tabelas `orcamento`, `item`, `item_cliente` e `aviso` no schema `orcamento`
+  (`11-database.md`). Número inteiro da sequência, exibido como `ORC-0001`. A versão do
+  cliente aponta para o item do vendedor de onde veio, nunca grava preço e é marcada por
+  `versao_cliente_em`. Avisos guardados como ação, produto, lado e data, com o texto
+  montado na tela; os do protótipo não são importados. Documento com 11 dígitos em PF e 14
+  em PJ; cobrança igual à entrega exige endereço de cobrança vazio.
+- **Motivo:** O orçamento não é documento fiscal, então um número pulado não tem efeito; a
+  sequência não cria espera. O cliente nunca muda preço (`03-domain-model.md`), então o
+  preço fica só no item do vendedor.
+- **Consequência:** `11-database.md` e `03-domain-model.md` (número pode pular).
+
+### DEC-049 — Tabelas do engajamento
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas** (dados do evento):
+  - **Uma coluna para cada dado** (origem, termo, resultados, quantidade, lado, forma):
+    muitas colunas vazias, porque cada tipo de evento usa poucas.
+  - **Colunas fixas para o que as métricas filtram e `dados jsonb` para o resto
+    (escolhida).**
+- **Decisão:** Tabelas `carrinho`, `carrinho_item` e `evento` no schema `engajamento`
+  (`11-database.md`). O carrinho guarda o vendedor da sessão e o que recebeu o pedido; a
+  forma ganha o valor `empresa`, para o pedido sem vendedor ativo. Um item por produto e
+  lado. O evento tem `dados jsonb`, o único do sistema, e só recebe `INSERT`. As métricas
+  são consultas SQL diretas, com índices por data e vendedor, sem tabela de resumo.
+- **Motivo:** Nenhuma métrica de `RN-10` filtra pelos dados variáveis do evento. No volume
+  da MK (milhares de eventos por mês), a consulta direta responde rápido; um resumo pode
+  entrar depois sem mudar as tabelas.
+- **Consequência:** `11-database.md`, `02-business-rules.md` (`RN-09`) e
+  `03-domain-model.md` (forma `empresa`). A retenção fica para a etapa 5 (`PEND-025`).
+
+### DEC-050 — Tabela de contas
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Decisão:** Tabela `conta` no schema `contas` (`11-database.md`). Usuário único sem
+  diferença de maiúsculas; papel vendedor exige vendedor, e um vendedor tem no máximo uma
+  conta. Bloquear ou trocar o papel de um administrador trava antes as linhas dos
+  administradores não bloqueados, para a regra "sempre existe ao menos um administrador"
+  valer com duas ações ao mesmo tempo. Por enquanto, a credencial é só `senha_hash`.
+- **Motivo:** A regra do último administrador cruza linhas; sem a trava, dois
+  administradores bloqueando um ao outro ao mesmo tempo deixariam a MK sem nenhum.
+- **Consequência:** `11-database.md` e `03-domain-model.md` (usuário sem diferença de
+  maiúsculas). Hash, primeiro acesso, tentativas e sessões ficam para a etapa 5
+  (`12-security.md`).
+
+### DEC-051 — Migrações do Flyway por módulo
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas:**
+  - **Uma pasta só, com o módulo no nome do arquivo:** padrão da skill `conventions`, sem
+    configuração, mas o dono da migração aparece só no nome.
+  - **Um Flyway por módulo, cada um com o próprio histórico:** cada módulo evolui sozinho,
+    mas exige configurar vários Flyway no Spring e controlar a ordem entre eles, sem ganho
+    num monólito com um banco só.
+  - **Uma pasta por módulo, numeração única e um histórico só (escolhida).**
+- **Decisão:** Migrações em `db/migration/<modulo>/`, com versão `V<n>` única entre as
+  pastas e um histórico só, guardado no `public`. Categorias, montadoras e modelos entram
+  por migração. O Hibernate só confere o schema (`ddl-auto: validate`).
+- **Motivo:** O dono de cada migração fica visível, como nos schemas (`DEC-045`), sem a
+  configuração de vários Flyway. Versão repetida é barrada na subida e no teste.
+- **Consequência:** `11-database.md`. Uma montadora ou categoria nova é uma migração nova
+  enquanto não houver tela no admin.
+
+### DEC-052 — Importação por comando do backend
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas:**
+  - **Script fora do backend gerando `INSERT`:** mais rápido de escrever, mas pula as regras
+    do domínio; os `CHECK` pegam só parte, e o resto entra no banco sem aviso.
+  - **Tela de importação no admin:** para um uso só, não paga a tela nem a segurança do
+    envio de arquivo.
+  - **Comando do próprio backend (escolhida).**
+- **Decisão:** A importação é um comando do backend que passa pelos casos de uso e pelo
+  domínio: valida tudo antes de gravar, envia as fotos ao R2, grava numa transação só e
+  ajusta a sequência do `ORC-`. Tem modo de teste e só roda com as tabelas vazias. Entram
+  produtos, vendedores (com a fila) e orçamentos; ficam de fora eventos, carrinhos, avisos,
+  produtos do teste no navegador e contas (`11-database.md`).
+- **Motivo:** As mesmas validações do sistema valem para o dado importado. O modo de teste
+  acha problemas antes da virada.
+- **Consequência:** `11-database.md`. As métricas começam do zero na virada; avisar a MK.
+  Os vendedores vão num `vendedores.json` gerado do protótipo.
+
+### DEC-053 — Número e link dos orçamentos do protótipo
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Contexto:** No protótipo, o número `ORC-` é sequencial em cada navegador, então dois
+  vendedores podem ter o mesmo número, e o link enviado ao cliente leva o orçamento
+  codificado. No definitivo, o número é único (`DEC-048`), e o link usa o identificador
+  público.
+- **Alternativas consideradas:**
+  - **Renumerar sem guardar o número antigo:** o cliente que cita o número do PDF antigo
+    não é encontrado.
+  - **Link antigo pede um novo ao vendedor:** nada novo a construir, mas o cliente com
+    orçamento válido perde o acesso.
+  - **Renumerar guardando o antigo, e o link antigo redireciona ao importado
+    (escolhida).**
+- **Decisão:** A importação renumera os orçamentos pela data de emissão e guarda o número
+  e o identificador do protótipo (`numero_prototipo`, `id_prototipo`). O painel mostra e
+  busca pelos dois números. A página `/orcamento` reconhece o link antigo e redireciona
+  para o link novo do orçamento importado; sem correspondente, mostra o link inválido
+  (RF-59).
+- **Motivo:** Os PDFs e links que os clientes já têm continuam valendo.
+- **Consequência:** `11-database.md`, `04-functional-requirements.md` (RF-59) e
+  `08-frontend-specification.md` (`/orcamento`). A etapa 4 inclui a consulta pelo
+  `id_prototipo`. O suporte ao link antigo pode sair depois que todos os importados
+  vencerem.

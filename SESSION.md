@@ -43,10 +43,10 @@ pertencem ao `sdd_kit/`.
 
 ## Trabalho ativo
 
-- Definitivo por etapas (`docs/PLANO-DE-SKILLS.md`; skills no item 6; KiProdutos não é modelo).
-  Etapa 1 aprovada (`DEC-030` a `DEC-032`). Etapa 2 aprovada: `sdd_kit/10`, `DEC-033` a
-  `DEC-037`; endereços em `DEC-038`; falta o `/context` no item 5. Etapa 3 pausada até a MK
-  usar o protótipo: PostgreSQL decidido (`DEC-039`); o que falta está em `sdd_kit/11`.
+- Definitivo por etapas (`docs/PLANO-DE-SKILLS.md`; skills no item 6; KiProdutos não é modelo,
+  exceto fotos no R2, `DEC-042`). Etapa 1 aprovada (`DEC-030` a `DEC-032`). Etapa 2: `sdd_kit/10`,
+  `DEC-033` a `DEC-038`. Etapa 3 aprovada: `sdd_kit/11`, `DEC-039` a `DEC-053`. Próxima: etapa 4
+  (API, `sdd_kit/07`). Antes de codificar, configurar o MCP da Cloudflare.
 - Uso real do protótipo (`DEC-028`): publicado. Pendentes USO-08 (primeiro acesso do admin)
   e USO-10 (exportar orçamentos) em `TASKS.md`. Produtos do teste no navegador não migram.
 - Próxima reunião: aplicar as mudanças pedidas pela MK (hero com mosaico de produtos no
