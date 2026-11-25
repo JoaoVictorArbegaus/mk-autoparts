@@ -186,8 +186,9 @@ no navegador, com uma base fictícia somada às ações da demonstração (`DEC-
 
 ## RN-10 — Painel de métricas
 
-- Fica na tela Métricas do admin (`/admin/metricas`), com `noindex`. Não há rota pública
-  própria: `/painel` redireciona para `/admin/metricas`.
+- Fica na tela Métricas do painel administrativo (`painel.mkautoparts.com.br`, `DEC-038`),
+  com `noindex`. Não há rota pública própria. **No protótipo:** `/admin/metricas`, e
+  `/painel` redireciona para lá.
 - Usa os eventos e os carrinhos reais do servidor (`RN-08`, `RN-09`).
 - Indicadores: produtos mais e menos clicados; cliques × adicionados por produto e taxa
   (adicionados ÷ cliques); carrinhos finalizados × não finalizados e taxa de finalização;
@@ -252,7 +253,8 @@ Decisões: `DEC-017`, `DEC-018`, `DEC-019`, `DEC-031`.
 
 ## RN-13 — Painel do vendedor e orçamento do vendedor (`DEC-018`, `DEC-021`)
 
-- Área exclusiva dos vendedores, em rota própria (`/vendedor`), fora da navegação pública
+- Área exclusiva dos vendedores, em endereço próprio (`vendas.mkautoparts.com.br`,
+  `DEC-038`; no protótipo, `/vendedor`), fora da navegação pública
   e `noindex`. O acesso exige conta com papel Vendedor, ou de Administrador ligada a um
   vendedor (`RN-16`).
 - O vendedor monta um **orçamento** escolhendo produtos, lado, quantidade e observação,

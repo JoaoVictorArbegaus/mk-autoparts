@@ -43,7 +43,8 @@ pertencem ao `sdd_kit/`.
 
 - Definitivo por etapas (`docs/PLANO-DE-SKILLS.md`; skills no item 6; KiProdutos não é modelo).
   Etapa 1 aprovada (`DEC-030` a `DEC-032`). Etapa 2 aprovada: `sdd_kit/10`, `DEC-033` a
-  `DEC-037`; falta o `/context` depois no item 5. Próxima: etapa 3 (banco, `jpa-patterns`).
+  `DEC-037`; endereços em `DEC-038`; falta o `/context` no item 5. Etapa 3 pausada até a MK
+  usar o protótipo: PostgreSQL decidido (`DEC-039`); o que falta está em `sdd_kit/11`.
 - Uso real do protótipo (`DEC-028`, `docs/planejamento-uso-real.md`, `USO-*`): API em `api/`
   pronta e testada só localmente (ver `api/README.md`); nada publicado até a assinatura do contrato.
 - Próxima reunião: aplicar as mudanças pedidas pela MK (hero com mosaico de produtos no
@@ -52,10 +53,6 @@ pertencem ao `sdd_kit/`.
   sem quantidades públicas, selo como logo principal, melhorias M1 a M7). Regras em
   `DEC-017` a `DEC-021`; plano em `docs/planejamento-proxima-reuniao.md`; tarefas `REU-*`
   em `TASKS.md`.
-- **Aviso ao sócio: a `feat/proxima-reuniao` foi mesclada em `main`** (a pedido do
-  responsável) e o trabalho segue direto em `main`. A **próxima publicação na VPS a partir
-  de `main` já leva as mudanças da próxima reunião**. A branch `feat/proxima-reuniao`
-  (já contida em `main`) pode ser apagada.
 - Feito: REU-07 (sem quantidades públicas; `CountUp` removido), REU-08 no cabeçalho e no
   admin (`selo-64/128.webp`), REU-15 (mosaico no hero; no celular, vitrine nítida no topo
   com recorte próprio `vitrine-{640,960}.jpg`, que encolhe com a altura da tela para o

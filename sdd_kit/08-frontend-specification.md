@@ -13,7 +13,8 @@
     `dist/index.html`, `dist/catalogo/index.html` e
     `dist/produto/<slug>/index.html` para cada produto ativo,
     as rotas de `/admin/*` e `dist/404.html`. No definitivo, o produto tem uma casca
-    única e os dados do catálogo vêm da API (`DEC-036`, `10-architecture.md`);
+    única e os dados do catálogo vêm da API (`DEC-036`, `10-architecture.md`), e o
+    projeto tem três entradas: site, painel e vendas (`DEC-038`);
   - **roteamento próprio** com a History API (componente `Link` e hook de rota em
     `src/router/`), sem biblioteca de rotas; a navegação interna não recarrega a
     página e respeita o Lenis;
@@ -21,6 +22,11 @@
 - Versões exatas no `package.json`, conferidas com `npm view` na criação.
 
 ## Rotas
+
+Rotas do protótipo. No definitivo (`DEC-038`), `/admin/*` passa à raiz de
+`painel.mkautoparts.com.br` (ex.: `/admin/produtos` → `/produtos`), `/vendedor/*` à raiz
+de `vendas.mkautoparts.com.br`, e `/painel` deixa de existir; as demais ficam em
+`mkautoparts.com.br`.
 
 | Rota | Conteúdo |
 | --- | --- |

@@ -33,5 +33,12 @@ por timer do systemd. Detalhes em `docs/planejamento-uso-real.md`.
 
 ## Produto definitivo
 
-Hospedagem, domínio, containers, mídia e backup são decididos na etapa 6 de
-`docs/PLANO-DE-SKILLS.md`.
+- Três endereços (`DEC-038`): `mkautoparts.com.br` (site), `painel.mkautoparts.com.br`
+  (admin) e `vendas.mkautoparts.com.br` (área do vendedor), todos no mesmo nginx, com
+  certificado para os três e `/api/` encaminhado ao mesmo backend.
+- O endereço do protótipo (`mkautoparts.jksoftware.com.br`) redireciona para os novos,
+  para os links e QRs enviados durante o uso real continuarem valendo.
+- Registro do domínio e DNS: com o responsável.
+- Banco: PostgreSQL (`DEC-039`).
+- Hospedagem, containers, mídia e backup são decididos na etapa 6 de
+  `docs/PLANO-DE-SKILLS.md`.

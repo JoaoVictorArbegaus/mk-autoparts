@@ -40,7 +40,7 @@ src/content/*.ts  ──►  src/content/catalogo.ts (acesso, busca, filtro — 
 
 Decidida na etapa 2 de `docs/PLANO-DE-SKILLS.md` com as skills `clean-architecture` e
 `spring-modulith`; nenhum outro projeto serve de modelo. Stack em `DEC-030`, contextos em
-`DEC-032` (`03-domain-model.md`), decisões desta seção em `DEC-033` a `DEC-037`.
+`DEC-032` (`03-domain-model.md`), decisões desta seção em `DEC-033` a `DEC-038`.
 
 ### Visão geral
 
@@ -60,6 +60,29 @@ navegador ── site estático (Vite + React, pré-renderizado) ──┐
   banco, uma transação, uma implantação.
 - O nginx serve o frontend estático e encaminha `/api/` ao backend. Só ele recebe acesso
   de fora; containers, imagem e backup ficam na etapa 6.
+
+### Endereços (`DEC-038`)
+
+| Endereço | Entrada do frontend | Conteúdo |
+| --- | --- | --- |
+| `mkautoparts.com.br` | site | Landing, catálogo, produto, lista de orçamento, link do orçamento (`/orcamento`), `?v=` |
+| `painel.mkautoparts.com.br` | painel | Admin na raiz: produtos, promoções, vendedores, contas, orçamentos, métricas |
+| `vendas.mkautoparts.com.br` | vendas | Área do vendedor na raiz: orçamentos, documento, meu link e QR |
+
+- **Um projeto frontend, três entradas.** O mesmo repositório e o mesmo build geram as
+  três; catálogo, documento, cálculo e componentes são compartilhados. O nginx escolhe a
+  entrada pelo endereço. `/admin` e `/vendedor` não existem no site público.
+- **Uma API, mesma origem.** Cada endereço encaminha `/api/` ao mesmo backend, então o
+  navegador não faz chamada entre origens (sem CORS).
+- **Um login para os três.** O cookie de sessão vale para `mkautoparts.com.br` e os
+  subdomínios. O site público precisa saber quem da equipe está conectado ("Compartilhar
+  com meu link" e "Exportar foto", RF-40 e RF-44; sem eventos de conta da MK, `RN-08`), e
+  o administrador ligado a um vendedor usa o painel e a área de vendas. Atributos do
+  cookie e proteção contra CSRF: etapa 5.
+- `painel` e `vendas` respondem inteiros com `noindex` (cabeçalho `X-Robots-Tag`).
+- O link e o QR do vendedor ficam no domínio principal (`mkautoparts.com.br/?v=<código>`)
+  e não mudam.
+- O endereço do protótipo redireciona para os novos (`13-infrastructure.md`).
 
 ### Módulos (`DEC-033`)
 
@@ -184,8 +207,9 @@ Não tem? Direto.
 
 ### Frontend no definitivo (`DEC-036`)
 
-- **Pré-renderização no build:** landing, casca de `/catalogo`, uma casca única de
-  `/produto/<slug>`, `/admin/*`, `/vendedor`, `/orcamento` e `404.html`. O nginx entrega a
+- **Pré-renderização no build:** no site, landing, casca de `/catalogo`, uma casca única
+  de `/produto/<slug>`, `/orcamento` e `404.html`; no painel e em vendas, as cascas das
+  telas (`DEC-038`). O nginx entrega a
   casca de produto para qualquer `/produto/*`; o produto vem da API, e o inexistente ou
   inativo mostra "produto não encontrado" (`RN-01`).
 - **Dados do catálogo:** o catálogo público inteiro (produtos ativos, categorias,
@@ -225,7 +249,8 @@ O navegador barra janela aberta depois de uma espera de rede. Por isso:
   2. o backend cria um acesso de uso único, válido por poucos segundos, só para aquela
      vista do orçamento (formato na etapa 5);
   3. abre o Chromium, cria uma aba isolada (contexto novo, sem cookies) e carrega pela rede
-     interna a página do documento do próprio frontend com esse acesso;
+     interna a página do documento do próprio frontend (entrada vendas; a vista do link,
+     no site) com esse acesso;
   4. espera a página sinalizar que está pronta (fontes, fotos e valores) e imprime em A4
      com o `@page` de `documento.css`;
   5. fecha a aba e o Chromium sempre, mesmo com erro ou tempo esgotado, e devolve o

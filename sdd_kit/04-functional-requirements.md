@@ -18,7 +18,8 @@ O que o protótipo simula e o definitivo precisa fazer de verdade (regras em
 | Visitante atendido pelo rodízio ou pela escolha | Volta ao rodízio no pedido seguinte | Fica com o vendedor que o atendeu (`RN-07`) |
 | Orçamentos do vendedor | `localStorage` do navegador; link com o orçamento codificado na URL | Salvos por vendedor, visíveis em qualquer aparelho; link por identificador público (`RN-13`) |
 | "Alterado pelo cliente", versão do cliente, validade e exclusão do link | Só no mesmo navegador | Entre aparelhos; o vendedor, ao salvar, substitui a versão do cliente (`RN-13`) |
-| Login do admin e do vendedor | Simulado (`DEC-015`, `DEC-021`) | Contas reais com papéis Administrador e Vendedor (`RN-16`) |
+| Endereço do admin e da área do vendedor | Rotas do site: `/admin/*` e `/vendedor/*` | `painel.mkautoparts.com.br` e `vendas.mkautoparts.com.br`, na raiz; as rotas deixam de existir no site público (`DEC-038`) |
+| Login do admin e do vendedor | Simulado (`DEC-015`, `DEC-021`) | Contas reais com papéis Administrador e Vendedor, com um login que vale nos três endereços (`RN-16`, `DEC-038`) |
 | Vendedor desativado | Sai do link, do rodízio e da escolha | Também perde o acesso à área do vendedor (`RN-16`) |
 | Eventos, carrinhos e métricas | `localStorage` + base fictícia (`DEC-010`) | Registro real; carrinho não finalizado após 24 horas sem atividade; painel com período (`RN-08` a `RN-10`) |
 | Lista de orçamento do visitante | `localStorage` | No servidor, como carrinho; o navegador guarda só o identificador anônimo (`RN-04`, `RN-09`) |

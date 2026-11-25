@@ -709,3 +709,43 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
   `PEND-024`), o cálculo vai para o domínio Java com o caso de R$ 4.936,74 como teste
   comum às duas linguagens.
 
+### DEC-038 — Três endereços: site, painel e vendas
+
+- **Status:** ACEITA (responsável humano).
+- **Contexto:** No protótipo, o admin e a área do vendedor são rotas do site (`/admin`,
+  `/vendedor`).
+- **Decisão:**
+  - `mkautoparts.com.br` é o site público (landing, catálogo, produto, lista de orçamento,
+    link do orçamento, `?v=`). `painel.mkautoparts.com.br` é a área administrativa, e
+    `vendas.mkautoparts.com.br` é a área do vendedor, ambas na raiz do endereço. `/admin` e
+    `/vendedor` deixam de existir no site público.
+  - Um projeto frontend com três entradas e código compartilhado; o nginx escolhe a
+    entrada pelo endereço. Cada endereço encaminha `/api/` ao mesmo backend (mesma
+    origem, sem CORS).
+  - Um login vale nos três endereços (cookie de sessão do domínio e dos subdomínios),
+    porque o site público precisa saber quem da equipe está conectado (RF-40, RF-44,
+    `RN-08`) e o administrador ligado a um vendedor usa as duas áreas.
+  - `painel` e `vendas` inteiros com `noindex`. O link e o QR do vendedor ficam no domínio
+    principal. O endereço do protótipo redireciona para os novos.
+- **Motivo:** Fica mais profissional e mais fácil para a equipe usar (responsável).
+- **Consequência:** `10-architecture.md` (endereços), rotas em `08` e mapa em `04`, `RN-10`
+  e `RN-13` em `02` e infraestrutura em `13`. A etapa 5 define os atributos do cookie e a
+  proteção contra CSRF. O registro do domínio e o DNS ficam com o responsável.
+
+
+### DEC-039 — Banco PostgreSQL
+
+- **Status:** ACEITA (responsável humano, etapa 3 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas:**
+  - **MariaDB ou MySQL:** também travam linha, mas o JSON e o tratamento de fuso são mais
+    fracos; nenhum ganho sobre o PostgreSQL neste projeto.
+  - **SQLite** (o da ponte de `DEC-028`): um arquivo só, mas sem trava de linha e com uma
+    gravação por vez no banco inteiro, o que contraria a fila e os bloqueios de `DEC-033`.
+  - **PostgreSQL (escolhida).**
+- **Decisão:** O sistema definitivo usa PostgreSQL. Versão, container e backup ficam na
+  etapa 6.
+- **Motivo:** Trava de linha (`SELECT ... FOR UPDATE`) para a fila do rodízio, `jsonb`,
+  `timestamptz` para as regras no fuso de Brasília, `uuid` nativo e suporte maduro no
+  Flyway e no Hibernate.
+- **Consequência:** `11-database.md` parte desta decisão. O SQLite de `DEC-028`, se for
+  usado, é só a origem da importação.

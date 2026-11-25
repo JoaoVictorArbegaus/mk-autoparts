@@ -102,3 +102,4 @@ Fontes lidas: `GUIA-DE-USO.md`, `CUIDADOS-AO-ESCOLHER-SKILLS.md`, `CUSTO-E-ATIVA
 |---|---|---|---|
 | 2026-11-25 | `clean-architecture`, `domain-driven-design` | local (`.claude/skills/`, ignorado pelo Git) | Nenhum (o guia não pede) |
 | 2026-11-25 | `spring-modulith` | local | Mantida pela etapa 2 (`DEC-034`) |
+| 2026-11-25 | `jpa-patterns` | local (`.claude/skills/`, ignorado pelo Git) | Nenhum; copiada da biblioteca para a etapa 3 |
