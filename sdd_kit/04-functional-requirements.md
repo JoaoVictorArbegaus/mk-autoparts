@@ -13,7 +13,7 @@ O que o protótipo simula e o definitivo precisa fazer de verdade (regras em
 
 | Área | No protótipo | No definitivo |
 | --- | --- | --- |
-| Produtos, promoções e fotos | Arquivo de dados; edições do admin só no navegador (`DEC-015`, `DEC-029`) | Salvos para todos (`DEC-028` é a ponte) |
+| Produtos, promoções e fotos | Servidor mínimo com senha do admin (`DEC-028`), que começou com o arquivo de dados | No servidor do definitivo; os da ponte são importados (`11-database.md`) |
 | Vendedores e fila do rodízio | Código (`DEC-022`) e `localStorage` (`mk-fila-v1`) | Cadastro e fila únicos para todos |
 | Visitante atendido pelo rodízio ou pela escolha | Volta ao rodízio no pedido seguinte | Fica com o vendedor que o atendeu (`RN-07`) |
 | Orçamentos do vendedor | `localStorage` do navegador; link com o orçamento codificado na URL | Salvos por vendedor, visíveis em qualquer aparelho; link por identificador público (`RN-13`) |
@@ -157,7 +157,7 @@ O que o protótipo simula e o definitivo precisa fazer de verdade (regras em
 - **RF-45** No admin, a foto do produto troca colando uma imagem (Ctrl+V) ou arrastando um
   arquivo, na lista e no cadastro (`DEC-027`).
 
-## Administração (`DEC-015`, `DEC-029`, `09-admin-specification.md`)
+## Administração (`DEC-015`, `DEC-028`, `09-admin-specification.md`)
 
 - **RF-48** Acesso ao admin por usuário e senha (simulado no protótipo), com menu
   Produtos, Promoções, Vendedores e Métricas, "Ver o site" e "Sair".
@@ -169,7 +169,7 @@ O que o protótipo simula e o definitivo precisa fazer de verdade (regras em
   lado; aplicações (marca do veículo, modelo ou todos, ano inicial e final; sem aplicação,
   a peça é universal); foto; publicado ou não no catálogo.
 - **RF-51** O produto salvo no admin aparece no site, na lista de orçamento e na área do
-  vendedor (no protótipo, só no navegador que salvou, `DEC-029`).
+  vendedor, para todos (no protótipo, pelo servidor mínimo de `DEC-028`).
 - **RF-52** Promoções: adicionar a um produto ativo sem promoção, editar o preço (maior
   que zero) e o preço "de" (opcional, maior que o preço), início e fim opcionais (fim não
   antes do início), situação Agendada, Ativa ou Encerrada, indicação de arte no carrossel

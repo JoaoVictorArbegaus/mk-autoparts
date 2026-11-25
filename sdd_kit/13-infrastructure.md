@@ -27,9 +27,11 @@
 
 ## Protótipo em uso real (`DEC-028`)
 
-Container `api` (Node 24, SQLite e fotos de produto num volume) no mesmo Compose e rede
-interna do site, sem porta no host; o Nginx do site encaminha `/api/`. Backup diário
-por timer do systemd. Detalhes em `docs/planejamento-uso-real.md`.
+Publicado (release `2956e1c07621`). Container `api` (Node 24 por digest, SQLite e fotos
+de produto em `dados/`) no mesmo Compose e rede interna do site, sem porta no host; o
+Nginx do site encaminha `/api/`, e o Nginx central aceita até 4 MB por requisição (fotos).
+Backup diário pelo crontab do usuário `deploy` (`deploy/vps/scripts/backup-dados.sh`,
+14 dias). Runbook em `deploy/vps/README.md`; plano em `docs/planejamento-uso-real.md`.
 
 ## Produto definitivo
 

@@ -5,7 +5,7 @@ em `sdd_kit/`, o estado de continuidade em `SESSION.md`.
 
 ## Estado
 
-Fase de protótipo (`DEC-001`). Somente frontend, com dados estáticos.
+Fase de protótipo (`DEC-001`), em uso pela MK, com a API mínima de produtos de `DEC-028`.
 
 ## Protótipo
 
@@ -48,15 +48,14 @@ apresentadas.
 
 ## Protótipo em uso real (`DEC-028`, `docs/planejamento-uso-real.md`)
 
-Só os produtos passam para o servidor e só o admin ganha senha.
+Publicado na release `2956e1c07621`: produtos, promoções e fotos no servidor e senha do
+admin. Runbook em `deploy/vps/README.md`.
 
 | ID | Tarefa | Estado | Para desbloquear |
 | --- | --- | --- | --- |
-| USO-01 | API (`api/`), SQLite, carga inicial, senha do admin com troca obrigatória e exportação JSON | DONE | — |
-| USO-02 | Frontend: catálogo lendo a API; admin com login real, produtos, promoções e fotos gravando na API (testado localmente, fluxo completo em navegador headless) | DONE | — |
-| USO-03 | Compose da VPS com o container `api` (volume `dados/`), Nginx `/api/` com `Host` e `X-Forwarded-Host` e backup diário (validado em containers locais, com backup restaurado) | DONE | — |
-| USO-04 | Publicação na VPS e smoke (pedida pelo responsável) | IN_PROGRESS | — |
-| USO-07 | Atualizar o selo do admin para a versão com servidor e alinhar `sdd_kit/09` (hoje cita "nada é salvo no site") | BLOCKED | USO-02 |
+| USO-08 | Primeiro acesso ao `/admin` na VPS: entrar com a senha inicial (só em `api.env` no servidor) e criar a senha nova | READY | Responsável |
+| USO-09 | Produtos que a MK cadastrou no teste do navegador (`DEC-029`, chave `mk-produtos-locais-v1`): confirmar se existem e, se sim, levá-los ao servidor | BLOCKED | Resposta do responsável |
+| USO-10 | Exportar os orçamentos guardados nos navegadores dos vendedores (`mk-orcamentos-v1`) para a importação no definitivo | BLOCKED | Formato da importação (etapa 3, `sdd_kit/11`) |
 
 ## Depois da apresentação
 
@@ -64,7 +63,8 @@ Só os produtos passam para o servidor e só o admin ganha senha.
 - Escrever o SDD do produto definitivo (vendedores, atribuição, eventos, carrinho
   no servidor, métricas, backend, painel, banco, segurança, LGPD, infraestrutura)
   a partir de `DEC-009`, `DEC-011`, `DEC-015` e das respostas do contratante,
-  pelas etapas de `docs/PLANO-DE-SKILLS.md` (etapa 1 feita: `DEC-030` a `DEC-032`).
+  pelas etapas de `docs/PLANO-DE-SKILLS.md` (etapas 1 e 2 feitas: `DEC-030` a `DEC-038`;
+  etapa 3 pausada com `DEC-039`, o que falta em `sdd_kit/11`).
 
 ## Regras de manutenção
 

@@ -13,8 +13,11 @@ Só visual: os produtos do site continuam no arquivo de dados (`frontend/src/con
 | `/admin/vendedores` | Lista, novo vendedor, link `?v=` com copiar, ativar/desativar; WhatsApp do vendedor real (`DEC-022`); fila do rodízio |
 | `/admin/metricas` | Painel de métricas (`RN-10`) |
 
-Regras: selo "Demonstração: nada é salvo no site" em todas as telas; edições ficam na memória da
-sessão do admin; sem eventos de rastreio; `noindex`; sair apaga a sessão simulada.
+Regras: login com usuário `admin` e senha, com troca obrigatória da senha inicial
+(`DEC-028`). Produtos, promoções e fotos gravam no servidor e valem para todos. Vendedores
+e Métricas continuam demonstração, com o selo "Demonstração: nada aqui é salvo no site", e
+as edições delas ficam na memória da sessão do admin. Sem eventos de rastreio; `noindex`;
+sair encerra a sessão no servidor.
 
 Acréscimo para a próxima versão do protótipo: `/admin/vendedores` mostra a fila do
 rodízio e o próximo da vez (`RN-11`), com foto ou iniciais de cada vendedor (`RN-12`).

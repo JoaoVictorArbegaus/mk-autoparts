@@ -19,11 +19,11 @@ preço no atendimento ou no orçamento do vendedor.
 
 ## Fases
 
-- **Protótipo de apresentação (`DEC-001`):** somente frontend, já entregue e em uso. As
-  exceções em andamento são `DEC-028` (produtos e orçamentos num servidor mínimo, depois
-  da confirmação da MK) e `DEC-029` (produtos do admin salvos só no navegador, para
-  teste). Onde o protótipo se comporta diferente do sistema definitivo, `02`, `03` e `06`
-  marcam a diferença como **No protótipo**.
+- **Protótipo de apresentação (`DEC-001`):** já entregue e em uso. A exceção é `DEC-028`,
+  publicada: os produtos (com promoções e fotos) ficam num servidor mínimo e o admin tem
+  senha; o resto continua no navegador. O teste anterior com produtos só no navegador
+  (`DEC-029`) foi substituído por ela. Onde o protótipo se comporta diferente do sistema
+  definitivo, `02`, `03` e `06` marcam a diferença como **No protótipo**.
 - **Sistema definitivo (`DEC-031`):** o protótipo funcionando de verdade, com dados,
   contas e métricas reais. É o que este SDD especifica. Stack em `DEC-030`; contextos do
   domínio em `DEC-032` e `03-domain-model.md`.
@@ -107,8 +107,8 @@ Agregados, invariantes e eventos: `03-domain-model.md`.
 - Stack de `DEC-030`; dependência nova só com necessidade concreta e registro.
 - Nenhuma quantidade de peças em área pública (`RN-14`) e nenhum dado da MK inventado
   (`RN-06`).
-- Os produtos, as promoções, as fotos e os orçamentos do servidor de `DEC-028` são
-  importados no definitivo (`11-database.md`).
+- Os produtos, as promoções e as fotos do servidor de `DEC-028` e os orçamentos guardados
+  nos navegadores dos vendedores são importados no definitivo (`11-database.md`).
 
 ### Para as próximas etapas
 
@@ -142,8 +142,8 @@ visitante, mas não tem backend.
   preço promocional.
 - Lista de orçamento no navegador, enviada pelo WhatsApp com mensagem pronta.
 - Demonstrar o link de vendedor e o painel de métricas, simulados (`DEC-010`).
-- Demonstrar o admin de produtos, promoções e vendedores, sem salvar alterações
-  (`DEC-015`; produtos salvos só no navegador em `DEC-029`).
+- Demonstrar o admin de produtos, promoções e vendedores (`DEC-015`); os produtos, as
+  promoções e as fotos ficam salvos no servidor para todos (`DEC-028`).
 - Servir de base visual e de comportamento para o sistema definitivo.
 
 ### Atores do protótipo
@@ -171,12 +171,13 @@ visitante, mas não tem backend.
   somados às ações da demonstração.
 - Admin de demonstração em `/admin`: login simulado e telas de produtos, promoções,
   vendedores e métricas. As alterações ficam só na memória da página, não alteram o site
-  público e somem ao recarregar (`DEC-015`), exceto os produtos de `DEC-029`.
+  público e somem ao recarregar (`DEC-015`), exceto os produtos, as promoções e as fotos,
+  salvos no servidor (`DEC-028`).
 
 ### Fora do escopo do protótipo
 
-- Backend, API, banco de dados e autenticação, salvo a camada mínima de `DEC-028` quando
-  liberada.
+- Backend, API, banco de dados e autenticação, salvo a camada mínima de `DEC-028`
+  (produtos e senha do admin).
 - Painel administrativo real, cadastro persistente e gestão de usuários.
 - Rodízio compartilhado entre visitantes, carrinho no servidor, login real, LGPD e
   integrações (`DEC-010`, `DEC-017`, `DEC-021`).

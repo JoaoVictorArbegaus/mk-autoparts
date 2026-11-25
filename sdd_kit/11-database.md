@@ -26,15 +26,16 @@ daqui. Base: `03-domain-model.md`, `10-architecture.md` e `DEC-033` a `DEC-039`.
   guarda só o identificador do agregado de outro módulo (ex.: o item do orçamento guarda
   o identificador do produto, sem FK para o Catálogo). Produto nunca é apagado, então a
   referência não quebra.
-- **Importação pelo formato dos tipos do protótipo:** as duas pontes (`DEC-028` no
-  servidor, `DEC-029` no navegador) usam `Produto` de `frontend/src/content/tipos.ts` e
-  `Orcamento` de `frontend/src/vendedor/orcamento.ts`; a importação lê um JSON nesse
-  formato. Se a ponte em uso for a `DEC-029`, o protótipo precisa de uma exportação no
-  navegador (produtos do admin e orçamentos de cada vendedor).
+- **Importação pelo formato dos tipos do protótipo:** a ponte publicada é a `DEC-028`
+  (release `2956e1c07621`): os produtos vêm de `GET /api/exportar` (`Produto` de
+  `frontend/src/content/tipos.ts`). Os orçamentos continuam no navegador de cada vendedor
+  (`Orcamento` de `frontend/src/vendedor/orcamento.ts`, chave `mk-orcamentos-v1`): o
+  protótipo precisa de uma exportação no navegador antes da importação.
 
 ### Falta decidir (ordem sugerida)
 
-1. Qual ponte a MK usou (`DEC-028` ou `DEC-029`) e o formato real da exportação dela.
+1. Formato real da exportação de produtos da `DEC-028` e como exportar os orçamentos dos
+   navegadores dos vendedores.
 2. Orçamento e carrinho: tabelas normalizadas ou corpo em `jsonb` com colunas para o que
    é filtrado (vendedor, estado, número, datas).
 3. Identificadores internos: UUID gerado na aplicação ou sequência do banco.

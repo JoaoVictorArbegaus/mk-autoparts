@@ -5,15 +5,15 @@ pertencem ao `sdd_kit/`.
 
 ## Baseline
 
-- Fase de protótipo de apresentação (`DEC-001`): somente frontend, dados estáticos.
+- Fase de protótipo (`DEC-001`), em uso pela MK, com a API mínima de produtos de `DEC-028`.
 - Direção visual aprovada: opção A, "Cromado na pista" (`frontend/design/direcao-visual.md`,
   contrato completo, com a seção Acabamento preenchida).
 - Protótipo construído em `frontend/` (Vite + React + TS, CSS próprio, Motion, Lenis,
   roteador próprio, pré-renderização): landing, `/catalogo`, `/produto/<slug>` (107),
   lista de orçamento, sete rotas de `/admin/*` (métricas em `/admin/metricas`; `/painel` redireciona) e 404. Ver `frontend/README.md`.
 - Na última validação completa, `npm run build` passou (typecheck, build, SSR,
-  pré-renderização de 120 rotas + 404 e validação dos dados) e `npm test` passou
-  (45 testes das regras puras).
+  pré-renderização de 120 rotas + 404 e validação dos dados), `npm test` passou em
+  `frontend/` (76 testes) e em `api/` (5 testes).
 - Rodada de ajustes da landing aplicada: hero com mosaico de peças ao fundo
   (`public/img/hero/mosaico-*.jpg`, `DEC-024`), emendas em corte inclinado com filete azul (no lugar da onda, definitivo),
   categorias em cartões marinho com a foto base do caminhão e peças destacadas em SVG
@@ -22,22 +22,24 @@ pertencem ao `sdd_kit/`.
   categoria sem corte. Promoções com linhas de velocidade + aurora (Lightfall testado e
   descartado), mapa do Google embutido na seção Loja e foto do caminhão
   também no topo do catálogo.
-- Admin de demonstração (`DEC-015`) em `/admin` (login simulado; Produtos, Promoções,
-  Vendedores, Métricas), código em `frontend/src/admin/` e `styles/admin.css`. Só visual: edições
-  ficam na memória da sessão do admin e não alteram o site.
-- Docker: `frontend/docker-compose.yml` (nginx, porta 8084): `docker compose up -d --build`
-  em `frontend/`.
+- Admin em `/admin` (`DEC-015`, `DEC-028`): usuário `admin` com senha; Produtos e Promoções
+  gravam na API (`api/`, SQLite) para todos; Vendedores e Métricas seguem demonstração.
+  Código em `frontend/src/admin/` e `styles/admin.css`.
+- Docker local: `docker compose up -d --build` em `frontend/` (nginx, porta 8084).
 - Publicação ativa em `https://mkautoparts.jksoftware.com.br`, pública e sem
-  Cloudflare Access (`DEC-016`). Release `a2fed0e0d92a` (anterior `689c84f5f038` em `previous`) em Compose/rede isolados,
+  Cloudflare Access (`DEC-016`). Release `2956e1c07621` (site + `api`; anterior `0cbbe49e8f0a`,
+  tag `prototipo-navegador`, em `previous`) em Compose/rede isolados,
   atrás do Nginx central e proxy Cloudflare; TLS `Strict`, renovação simulada e origem
   restrita às faixas oficiais da Cloudflare. Smoke público aprovado nas rotas
   principais e 404; Chrome desktop/celular sem mensagens de console ou rolagem
-  horizontal. Runbook e rollback em `deploy/vps/`.
+  horizontal. Backup diário de `dados/` no crontab do `deploy`. Runbook e rollback em
+  `deploy/vps/README.md`. SSH: `ssh` do Windows (agente com a chave), não o do Git Bash.
 - Imagens de uso no site em `frontend/public/img/` (hero e categorias em JPEG). Os
   materiais recebidos ficam em `docs/produtos/` e `docs/design/`. Fotos da loja foram
   recortadas sem a interface do Instagram, com placas de veículos e logos de
   fornecedores desfocados.
-- Repositório público `github.com/JoaoVictorArbegaus/mk-autoparts` (`main`); material bruto do cliente e `.claude/` ficam fora.
+- Repositório público `github.com/JoaoVictorArbegaus/mk-autoparts`: só a `main`, sem
+  branches; material bruto do cliente e `.claude/` ficam fora.
 
 ## Trabalho ativo
 
@@ -45,8 +47,8 @@ pertencem ao `sdd_kit/`.
   Etapa 1 aprovada (`DEC-030` a `DEC-032`). Etapa 2 aprovada: `sdd_kit/10`, `DEC-033` a
   `DEC-037`; endereços em `DEC-038`; falta o `/context` no item 5. Etapa 3 pausada até a MK
   usar o protótipo: PostgreSQL decidido (`DEC-039`); o que falta está em `sdd_kit/11`.
-- Uso real do protótipo (`DEC-028`, `docs/planejamento-uso-real.md`, `USO-*`): API em `api/`
-  pronta e testada só localmente (ver `api/README.md`); nada publicado até a assinatura do contrato.
+- Uso real do protótipo (`DEC-028`): publicado. Pendentes USO-08 (primeiro acesso do admin),
+  USO-09 (produtos do teste no navegador) e USO-10 (exportar orçamentos) em `TASKS.md`.
 - Próxima reunião: aplicar as mudanças pedidas pela MK (hero com mosaico de produtos no
   lugar do caminhão, atendimento travado por link,
   rodízio, escolha de vendedor, painel `/vendedor` com preço, desconto, link, PDF e Word,

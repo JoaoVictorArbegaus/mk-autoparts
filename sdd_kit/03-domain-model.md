@@ -427,7 +427,7 @@ atende vai para o fim.
 | `mk-carrinhos-v1` | carrinhos `{ id, vendedor, estado: ativo \| finalizado \| vazio, criadoEm, ultimaAtividade, finalizadoEm?, itens }` |
 | `mk-orcamentos-v1` | orçamentos do vendedor |
 | `mk-fila-v1` | fila do rodízio |
-| `mk-produtos-locais-v1` | produtos salvos no admin (`DEC-029`) |
+| `mk-produtos-locais-v1` | produtos do teste de `DEC-029` (substituída); não é mais lida, pode restar no navegador que testou |
 
 `sessaoId` fica em `sessionStorage`. Tudo é validado ao ler e descartado se inválido.
 

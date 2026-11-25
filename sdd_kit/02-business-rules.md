@@ -10,8 +10,8 @@ pendência (`PEND-*`) e seguem o comportamento descrito até a resposta.
 - Produto inativo não aparece no catálogo, na landing nem por URL direta (a URL mostra a
   página de "produto não encontrado").
 - Produto não é apagado: sai do catálogo ao ser desativado (RF-49).
-- **No protótipo:** produtos do arquivo de dados com `ativo: true`; os cadastrados no admin
-  valem só no navegador que salvou (`DEC-029`).
+- **No protótipo:** produtos salvos no servidor mínimo (`DEC-028`), que começou com os do
+  arquivo de dados; os cadastrados no admin valem para todos.
 
 ## RN-02 — Preço só nas promoções (`DEC-008`)
 
@@ -412,5 +412,6 @@ Decisões: `DEC-017`, `DEC-018`, `DEC-019`, `DEC-031`.
   hora, inclusive nas sessões já abertas. Um Administrador ligado a esse vendedor mantém o
   admin. Reativar o vendedor devolve o acesso.
 - Login, senha, sessão e recuperação do acesso: `12-security.md`.
-- **No protótipo:** o login é simulado nas duas áreas (`DEC-015`, `DEC-021`); na ponte de
-  `DEC-028`, há o usuário `admin` e um usuário por vendedor, e o admin não vê orçamentos.
+- **No protótipo:** o admin tem usuário `admin` e senha única, com troca obrigatória no
+  primeiro acesso (`DEC-028`); o login do vendedor continua simulado (`DEC-021`), e o admin
+  não vê orçamentos.
