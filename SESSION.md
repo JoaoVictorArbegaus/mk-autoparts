@@ -41,6 +41,9 @@ pertencem ao `sdd_kit/`.
 
 ## Trabalho ativo
 
+- Definitivo por etapas (`docs/PLANO-DE-SKILLS.md`; skills no item 6; KiProdutos não é modelo).
+  Etapa 1 aprovada (`DEC-030` a `DEC-032`). Etapa 2 aprovada: `sdd_kit/10`, `DEC-033` a
+  `DEC-037`; falta o `/context` depois no item 5. Próxima: etapa 3 (banco, `jpa-patterns`).
 - Uso real do protótipo (`DEC-028`, `docs/planejamento-uso-real.md`, `USO-*`): API em `api/`
   pronta e testada só localmente (ver `api/README.md`); nada publicado até a assinatura do contrato.
 - Próxima reunião: aplicar as mudanças pedidas pela MK (hero com mosaico de produtos no
@@ -92,8 +95,6 @@ pertencem ao `sdd_kit/`.
   HTML e fontes locais. Lighthouse no celular registrado na PROTO-05.
 - Frases das artes ("peças originais", "grande variedade", "atendimento
   especializado") não entram no texto do site até confirmação.
-- Planejamento atual prioriza funil comercial, métricas reais, painel do vendedor,
-  administração e permissões, busca por veículo, promoções programadas e PDF
-  automático. IA e WhatsApp Business API estão fora do plano atual.
+- Escopo do definitivo em `DEC-031`: IA, WhatsApp Business API e PDF do catálogo ficam fora.
 - Agente `gerador-landing`, skills e hook do impeccable ligados por junções em `.claude/`
   (ver `AGENTS.md`); não editar os arquivos por elas.

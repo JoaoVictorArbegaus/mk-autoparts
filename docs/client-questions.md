@@ -34,6 +34,19 @@ demonstração**, que não é a decisão final. Fontes recebidas ficam em `docs/
 - O produto definitivo é um catálogo para os vendedores, com link por vendedor e
   métricas (`DEC-009`); o protótipo simula isso com vendedores fictícios, registro
   no navegador e painel de métricas no admin (`/admin/metricas`) com números fictícios (`DEC-010`).
+- Sistema definitivo: o protótipo funcionando de verdade (RF-01 a RF-60, mais RF-61 a
+  RF-64), em Java 21 + Spring Boot 4, com o frontend Vite + React mantido (`DEC-030`,
+  `DEC-031`; antiga `PEND-009`).
+- Carrinho do visitante no servidor; finalizar é o envio pelo WhatsApp; carrinho sem envio
+  passa a não finalizado depois de 24 horas sem atividade (`DEC-031`; antigas `PEND-020` e
+  `PEND-021`).
+- Papéis Administrador e Vendedor: o administrador cuida de catálogo, promoções,
+  vendedores, contas e métricas e consulta todos os orçamentos; o vendedor vê só os
+  próprios orçamentos e métricas; o orçamento tem os estados ativo, encerrado e excluído
+  (`RN-16`; antigas `PEND-011` e `PEND-023`).
+- Cliente atendido pelo rodízio ou pela escolha fica com o vendedor que o atendeu, e vale o
+  último link aberto (`RN-07`; antiga `PEND-030`).
+- Painel de métricas com filtro de período (`RN-10`; parte da antiga `PEND-024`).
 
 ## Dados já levantados (a confirmar com o cliente)
 
@@ -89,35 +102,19 @@ demonstração**, que não é a decisão final. Fontes recebidas ficam em `docs/
 - **PEND-017 — Contatos e vendedores:** quantos são, nomes, funções e WhatsApp de
   proprietário, atendentes e vendedores. Haverá setores (ex.: balcão, vendas
   externas)? Quais contatos aparecem publicamente e quais podem receber clientes?
-- **PEND-030 — Distribuição do atendimento:** a regra base está decidida em
-  `DEC-017`: link de vendedor trava o atendimento; sem link, rodízio ou escolha manual.
-  Falta definir o cliente recorrente que volta sem link (manter o último vendedor
-  dele ou voltar ao rodízio) e a prioridade entre vendedor do link, vendedor escolhido
-  e último vendedor.
-- **PEND-020 — Finalizar o carrinho:** confirmar que é o envio pelo WhatsApp para
-  o vendedor da sessão. Sem vendedor, vai para o contato central, que encaminha ao
-  grupo dos vendedores (`DEC-011`). *Demonstração:* envio pelo WhatsApp; sem vendedor, número da
-  empresa.
 - **PEND-027 — Contato central (futuro):** qual número será o contato central no
   produto definitivo? A IA de atendimento ainda não existe e não é para agora;
   quando for, definir a ferramenta (plataforma de atendimento, WhatsApp Business
   API) e quem a desenvolve. *Demonstração:* (49) 99110-0096. Já definido: o vendedor
   que assume fecha a venda pelo WhatsApp e só vira dono dos carrinhos se mandar o
   próprio link para o cliente voltar ao catálogo (`DEC-011`).
-- **PEND-021 — Carrinho abandonado:** tempo de inatividade para considerar
-  abandonado (sugestão: 30 min a 24 h). *Demonstração:* "não finalizado", sem
-  prazo.
 - **PEND-022 — Identificação do cliente:** pedir nome/WhatsApp antes de enviar o
   carrinho, para permitir follow-up dos abandonados?
-- **PEND-023 — Painel, status e permissões:** definir os status reais do orçamento,
-  quem atualiza cada etapa e os motivos de perda. Cada vendedor vê somente os
-  próprios orçamentos e métricas? Haverá gestor com visão da equipe? Quem administra
-  produtos, promoções, usuários e permissões?
-- **PEND-024 — Métricas:** confirmar o funil visualizado → adicionado → orçamento
-  solicitado → orçamento enviado → fechado/perdido; indicadores por vendedor e
-  produto; tempo até atendimento; motivos de perda; filtros de período, equipe,
-  categoria, montadora, origem e status. Não calcular faturamento, margem ou comissão
-  sem fonte real.
+- **PEND-024 — Métricas (versões futuras):** funil com orçamento enviado e
+  fechado/perdido, motivos de perda, tempo até o atendimento e filtros de equipe,
+  categoria, montadora, origem e status. O definitivo começa com os indicadores do
+  protótipo e os filtros de vendedor e período (`RN-10`). Não calcular faturamento,
+  margem ou comissão sem fonte real.
 - **PEND-025 — LGPD:** aviso de cookies/consentimento, política de privacidade e
   termos; quem fornece os textos?
 - **PEND-026 — Analytics:** já usam Pixel, Google Analytics ou Google Meu Negócio?
@@ -157,7 +154,6 @@ demonstração**, que não é a decisão final. Fontes recebidas ficam em `docs/
 - **PEND-010 — Catálogo e estoque real:** quantos produtos existem hoje, com que
   frequência mudam e como trazer todo o estoque real para o sistema. Como o PDF é
   gerado (planilha, sistema/ERP)? Há exportação por planilha ou integração possível?
-- **PEND-011 — Operação:** quem cadastra os produtos? Um ou mais administradores?
 - **PEND-012 — Venda online:** no futuro querem checkout, pagamento, frete e nota
   fiscal no site, ou o fechamento continua no WhatsApp?
 - **PEND-013 — Estoque:** mostrar disponibilidade? Ela bloqueia o botão de
@@ -169,8 +165,3 @@ demonstração**, que não é a decisão final. Fontes recebidas ficam em `docs/
 - **PEND-031 — PDF automático:** gerar catálogo completo ou filtrado por categoria
   e montadora? Manter o visual atual ou criar outro? Personalizar com o vendedor?
   Aplicar a mesma regra de preços do site?
-
-### Técnica (interna)
-
-- **PEND-009 — Stack definitiva:** manter Vite pré-renderizado ou migrar para
-  Next.js junto com o backend.

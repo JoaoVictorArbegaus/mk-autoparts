@@ -35,12 +35,12 @@ simulada e sem persistência.
 | Documento (`/vendedor/documento`) | Prévia A4 igual ao modelo (`docs/Para-Socio-Orcamento`), "Salvar PDF" (impressão do navegador) e "Baixar Word" (`.docx`); número sequencial ORC-0001 |
 
 Fora do protótipo: login real, histórico de orçamentos, status, métricas pessoais e
-permissões (`PEND-023`). O documento segue a identidade de `docs/design/`, com o
+permissões (definitivo em `RN-16`, `DEC-031`). O documento segue a identidade de `docs/design/`, com o
 logo principal (`DEC-020`), e nunca mostra estoque (`RN-14`).
 
 ## Produto definitivo
 
-Para o produto definitivo, levantar com o cliente (`docs/client-questions.md`):
-quem cadastra os produtos, quantos são, com que frequência os itens mudam, se há
-importação em massa por planilha e se há mais de um usuário. Referência de formato:
-`D:\IntelliJ\Workspace\KiProdutos\sdd_kit\09-admin-specification.md`.
+Para o produto definitivo, já está decidido que as contas têm os papéis Administrador e
+Vendedor (`RN-16`). Falta levantar com o cliente (`docs/client-questions.md`) quantos
+produtos são, com que frequência mudam e se há importação em massa por planilha
+(`PEND-010`). A especificação é escrita na etapa 6 de `docs/PLANO-DE-SKILLS.md`.

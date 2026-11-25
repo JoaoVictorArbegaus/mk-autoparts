@@ -36,5 +36,4 @@ obrigatória da senha inicial (que fica só no servidor), cookie `HttpOnly`/`Sec
 
 ## Produto definitivo
 
-Definir junto com backend e painel. Referência:
-`D:\IntelliJ\Workspace\KiProdutos\sdd_kit\12-security.md`.
+Definida na etapa 5 de `docs/PLANO-DE-SKILLS.md`, junto com o backend e o painel.

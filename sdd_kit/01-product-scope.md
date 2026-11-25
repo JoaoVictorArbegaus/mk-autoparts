@@ -9,117 +9,184 @@ promoções em imagens pelo WhatsApp.
 
 O objetivo principal do produto é ser o **catálogo dos vendedores**, substituindo o
 PDF e as imagens; a landing institucional é secundária e deve apresentar a empresa
-de forma rápida. No produto definitivo, cada vendedor terá link próprio e a empresa
-terá métricas por vendedor, produto e carrinho (`DEC-009`); o protótipo simula
-isso sem backend (`DEC-010`) e também demonstra a futura operação administrativa
-em `/admin`, sem persistência (`DEC-015`).
+de forma rápida. Cada vendedor tem link próprio, monta orçamentos com preço e a
+empresa acompanha métricas por vendedor, produto e carrinho (`DEC-009`).
 
-No protótipo, o catálogo online com landing page institucional funciona assim: o cliente
-descobre as peças, filtra por montadora, modelo, categoria e marca, monta uma lista
-de orçamento e a envia pelo WhatsApp. Só os produtos em promoção mostram preço
-(`DEC-008`); os demais recebem o preço no atendimento.
+O cliente descobre as peças, filtra por montadora, modelo, ano, categoria e marca, monta
+uma lista de orçamento e a envia pelo WhatsApp ao vendedor dele, ao vendedor da vez ou ao
+que escolher. Só os produtos em promoção mostram preço (`DEC-008`); os demais recebem o
+preço no atendimento ou no orçamento do vendedor.
 
-## Fase atual: protótipo de apresentação (`DEC-001`)
+## Fases
+
+- **Protótipo de apresentação (`DEC-001`):** somente frontend, já entregue e em uso. As
+  exceções em andamento são `DEC-028` (produtos e orçamentos num servidor mínimo, depois
+  da confirmação da MK) e `DEC-029` (produtos do admin salvos só no navegador, para
+  teste). Onde o protótipo se comporta diferente do sistema definitivo, `02`, `03` e `06`
+  marcam a diferença como **No protótipo**.
+- **Sistema definitivo (`DEC-031`):** o protótipo funcionando de verdade, com dados,
+  contas e métricas reais. É o que este SDD especifica. Stack em `DEC-030`; contextos do
+  domínio em `DEC-032` e `03-domain-model.md`.
+
+## Sistema definitivo
+
+### Objetivo
+
+Cumprir todos os requisitos do protótipo (RF-01 a RF-60) com dados guardados no servidor
+e válidos para todos os aparelhos, mais os acréscimos RF-61 a RF-64
+(`04-functional-requirements.md`). O protótipo mostra o comportamento; o definitivo o
+torna real.
+
+O sistema cumpre o objetivo quando:
+
+- a MK troca o PDF e as imagens de promoção pelo catálogo e pelo link de cada vendedor;
+- os vendedores montam, enviam e acompanham os orçamentos de qualquer aparelho;
+- a MK vê, com dados reais, as métricas por vendedor, produto e carrinho.
+
+### Atores
+
+- **Visitante (cliente final):** anônimo e sem conta (`DEC-021`). Consulta a landing, o
+  catálogo e os produtos, monta a lista de orçamento e segue para o WhatsApp. Pode chegar
+  pelo link de um vendedor, pelo link de um orçamento ou direto.
+- **Vendedor:** pessoa da equipe com conta de papel Vendedor, ligada ao cadastro de
+  vendedor (`DEC-022`). Recebe os pedidos no próprio WhatsApp e usa a área do vendedor
+  (`/vendedor`).
+- **Administrador:** pessoa da equipe com conta de papel Administrador. Cuida do
+  catálogo, das promoções, dos vendedores, das contas e das métricas e consulta todos os
+  orçamentos. Pode estar ligado a um vendedor para também usar a área do vendedor.
+- **Sistema:** rotinas sem ação humana, como a passagem do carrinho a "não finalizado"
+  depois de 24 horas sem atividade (`RN-09`) e a vigência das promoções (`RN-02A`).
+
+### Contextos do domínio (`DEC-032`)
+
+| Contexto | Responsável por |
+| --- | --- |
+| Catálogo | Produtos, lados, aplicações, promoções, categorias e montadoras |
+| Atendimento | Vendedores, fila do rodízio e atribuição do visitante ao vendedor |
+| Orçamento | Orçamento do vendedor, cálculo, link do cliente e documento PDF e Word |
+| Engajamento | Carrinho do visitante, eventos e métricas |
+| Contas | Login e papéis da equipe da MK |
+
+Agregados, invariantes e eventos: `03-domain-model.md`.
+
+### Incluído
+
+- Landing, catálogo, detalhe de produto e lista de orçamento como no protótipo (RF-01 a
+  RF-21, RF-38, RF-39, RF-46, RF-47).
+- Lista de orçamento guardada no servidor como carrinho do visitante; o navegador guarda
+  só o identificador anônimo (`RN-04`, `RN-09`).
+- Link de vendedor, atendimento travado, rodízio único para todos os visitantes e escolha
+  manual; quem é atendido pelo rodízio ou pela escolha fica com aquele vendedor (`RN-07`,
+  `RN-11`, `RN-12`).
+- Área do vendedor com orçamentos salvos no servidor, link por identificador, alterações
+  do cliente entre aparelhos, documento PDF e Word, link pessoal e QR (`RN-13`).
+- Administração de produtos, promoções, fotos e vendedores (RF-48 a RF-53), consulta de
+  todos os orçamentos (RF-63) e contas com papéis (RF-64, `RN-16`).
+- Eventos e carrinhos reais e painel de métricas com filtro por vendedor e por período;
+  cada vendedor vê os próprios números (`RN-08` a `RN-10`, RF-61, RF-62).
+- Privacidade e LGPD do identificador anônimo, dos eventos e dos dados do cliente no
+  orçamento (`12-security.md`, `PEND-025`).
+
+### Fora do escopo desta versão
+
+- Preço público em todos os produtos (`PEND-001`).
+- Estoque e disponibilidade (`PEND-013`) e integração com o sistema de estoque da MK
+  (`PEND-010`).
+- Venda online: checkout, pagamento, frete e nota fiscal (`PEND-012`).
+- Conta ou identificação do cliente final, inclusive para retomar os carrinhos
+  abandonados (`PEND-022`).
+- Resultado do orçamento (vendido ou perdido), motivos de perda e taxa de conversão
+  (`PEND-024`).
+- Contato central, IA de atendimento e WhatsApp Business API (`DEC-011`, `PEND-027`); o
+  sistema só abre o WhatsApp com a mensagem pronta.
+- Ferramentas de analytics de terceiros (`PEND-026`) e PDF do catálogo (`PEND-031`).
+- Kits, Reels do Instagram e outros recursos da KiProdutos não escolhidos.
+
+### Restrições
+
+- Stack de `DEC-030`; dependência nova só com necessidade concreta e registro.
+- Nenhuma quantidade de peças em área pública (`RN-14`) e nenhum dado da MK inventado
+  (`RN-06`).
+- Os produtos, as promoções, as fotos e os orçamentos do servidor de `DEC-028` são
+  importados no definitivo (`11-database.md`).
+
+### Para as próximas etapas
+
+Este escopo deixa para as etapas seguintes de `docs/PLANO-DE-SKILLS.md`:
+
+A arquitetura (etapa 2) está em `10-architecture.md` (`DEC-033` a `DEC-037`).
+
+- **Banco (`11`):** tabelas, migrações, importação de `DEC-028` e continuidade da
+  numeração `ORC-`; trava da fila do rodízio e versões do carrinho e do orçamento.
+- **API (`07`):** contrato das operações de cada contexto.
+- **Segurança (`12`):** login, senha e sessões, com o corte de acesso na desativação do
+  vendedor; identificador anônimo e consentimento; retenção de eventos e carrinhos;
+  identificador do link do orçamento impossível de adivinhar; acesso de uso único do PDF
+  e limite da rota pública do PDF.
+- **Administração e infraestrutura (`09`, `13`):** telas de contas e de consulta de
+  orçamentos; edição do vendedor (o protótipo só cadastra, ativa e desativa); quem mantém
+  categorias, montadoras, modelos e os destaques da landing (no protótipo, só pelo código);
+  imagem do backend com o Chromium do PDF e a atualização dele (`DEC-037`).
+
+## Protótipo de apresentação (`DEC-001`)
 
 O objetivo do protótipo é **apresentar a proposta à MK Autoparts** e coletar as
-especificações do produto definitivo. Ele precisa parecer e se comportar como o
-produto real para o visitante, mas não tem backend.
+especificações do produto definitivo. Ele parece e se comporta como o produto real para o
+visitante, mas não tem backend.
 
 ### Objetivos do protótipo
 
 - Landing institucional fluida, animada e responsiva.
 - Catálogo navegável, pesquisável e filtrável, com os produtos reais do PDF atual.
-- Página de detalhe de produto com código, marca, compatibilidade e, se em
-  promoção, o preço promocional.
+- Página de detalhe de produto com código, marca, compatibilidade e, se em promoção, o
+  preço promocional.
 - Lista de orçamento no navegador, enviada pelo WhatsApp com mensagem pronta.
 - Demonstrar o link de vendedor e o painel de métricas, simulados (`DEC-010`).
-- Demonstrar o futuro admin de produtos, promoções e vendedores, sem salvar
-  alterações (`DEC-015`).
-- Servir de base visual e de comportamento para o SDD do produto definitivo.
+- Demonstrar o admin de produtos, promoções e vendedores, sem salvar alterações
+  (`DEC-015`; produtos salvos só no navegador em `DEC-029`).
+- Servir de base visual e de comportamento para o sistema definitivo.
 
-### Atores
+### Atores do protótipo
 
-- **Visitante:** consulta landing, catálogo e produtos; monta a lista de orçamento;
-  segue para o WhatsApp. Pode chegar por link de vendedor ou direto.
-- **Vendedor (`DEC-022`):** os oito vendedores da MK, cada um com link próprio; recebe
-  a lista no próprio WhatsApp.
+- **Visitante** e **vendedor** como no definitivo, sem contas reais: os oito vendedores da
+  MK (`DEC-022`) com login simulado.
 - **Cliente MK na apresentação:** vê as métricas simuladas em Métricas, no admin
   (`/admin/metricas`).
-- **Apresentador (equipe de desenvolvimento):** demonstra o site, o painel e o
-  admin visual ao cliente.
+- **Apresentador (equipe de desenvolvimento):** demonstra o site, o painel e o admin
+  visual ao cliente.
 
 ### Incluído no protótipo
 
 - Landing com as seções definidas em `08-frontend-specification.md`.
-- Catálogo com busca por nome/código, filtros por categoria, montadora, modelo e
-  marca da peça, refletidos na URL.
+- Catálogo com busca por nome/código, filtros por categoria, montadora, modelo e marca da
+  peça, refletidos na URL.
 - Detalhe de produto.
-- Preço só nas promoções (`DEC-008`); os demais itens são organizados na lista e
-  orçados pelo WhatsApp.
+- Preço só nas promoções (`DEC-008`); os demais itens são organizados na lista e orçados
+  pelo WhatsApp.
 - Lista de orçamento persistida em `localStorage`, com envio pelo WhatsApp.
 - Produtos pré-cadastrados em arquivo estático (`03-domain-model.md`).
-- Simulação (`DEC-010`): vendedores da MK com link `?v=<código>` e aviso
-  "Atendimento: <nome>"; registro das ações do visitante e dos carrinhos no
-  `localStorage`; painel de métricas na tela Métricas do admin (`/admin/metricas`), com
-  números fictícios fixos somados às ações da demonstração.
-- Admin de demonstração em `/admin`: login simulado e telas de produtos,
-  promoções, vendedores e métricas. As alterações ficam só na memória da página,
-  não alteram o site público e somem ao recarregar (`DEC-015`).
+- Simulação (`DEC-010`): vendedores da MK com link `?v=<código>` e aviso "Atendimento:
+  <nome>"; registro das ações do visitante e dos carrinhos no `localStorage`; painel de
+  métricas na tela Métricas do admin (`/admin/metricas`), com números fictícios fixos
+  somados às ações da demonstração.
+- Admin de demonstração em `/admin`: login simulado e telas de produtos, promoções,
+  vendedores e métricas. As alterações ficam só na memória da página, não alteram o site
+  público e somem ao recarregar (`DEC-015`), exceto os produtos de `DEC-029`.
 
 ### Fora do escopo do protótipo
 
-- Backend, API, banco de dados, autenticação.
-- Painel administrativo **real**, cadastro persistente e gestão de usuários. O
-  `/admin` do protótipo é apenas uma demonstração visual (`DEC-015`).
-- Kits, Reels do Instagram e contas de clientes (recursos da KiProdutos não
-  escolhidos para o protótipo).
-- Cadastro real de vendedores, prazo de atribuição, rodízio compartilhado entre
-  visitantes, carrinho no servidor, login real, LGPD e integrações (`DEC-010`,
-  `DEC-017`, `DEC-021`).
-- Preço de produtos fora de promoção e total da lista (`DEC-008`); preço público
-  no futuro em `PEND-001`.
-- Checkout, pagamento, frete, estoque, nota fiscal.
-- Integração com a API do WhatsApp; o sistema apenas abre o canal com mensagem
-  preparada.
-- Domínio, hospedagem de produção e deploy (o protótipo pode ser exibido localmente
-  ou num endereço temporário, mediante pedido).
-
-## Produto definitivo (depois da apresentação)
-
-As especificações do produto definitivo serão decididas depois da apresentação,
-a partir de `docs/client-questions.md`. A KiProdutos é a referência de processo e
-arquitetura (backend, painel, mídia, segurança, infraestrutura), sem herdar
-automaticamente suas regras.
-
-Direção já conhecida e consolidada em `DEC-009`, `DEC-011` e `DEC-017`; os detalhes ainda
-dependem das respostas de `docs/client-questions.md`:
-
-- **Atores:** visitante/cliente, vendedor (com link próprio, recebe os carrinhos) e
-  administrador (catálogo, promoções, vendedores, métricas).
-- **Fluxo de atendimento (`DEC-011`, `DEC-017`):** quem fala primeiro com a loja pelo
-  WhatsApp é atendido por um vendedor, que manda o próprio link do catálogo; a lista
-  vai para esse vendedor. Quem entra pelo link de um vendedor fica com ele e não
-  escolhe outro. Quem entra sem link envia a lista pelo rodízio de vendedores ou
-  escolhe o vendedor na seção "Escolher um vendedor"; os dois consomem a vez do
-  vendedor na fila (`RN-11`, `RN-12`).
-- **Link de vendedor:** atribui a navegação do visitante ao vendedor, com
-  persistência no navegador; vale o último link aberto (`DEC-017`); a atribuição não tem
-  prazo de validade; sem link ou com código inválido, origem
-  "direta".
-- **Funil por produto:** visualizado, adicionado, removido e enviado, sempre
-  associado ao vendedor da sessão.
-- **Carrinho no servidor:** estados ativo, abandonado e finalizado, para mostrar
-  carrinhos não finalizados (`PEND-020` a `PEND-022`).
-- **Eventos e métricas:** visita, clique em produto, busca, mudanças no carrinho,
-  finalização e clique no WhatsApp; painel por vendedor, por produto e funil geral
-  (`PEND-023`, `PEND-024`).
-- **Privacidade:** identificador anônimo, consentimento e política de privacidade
-  (`PEND-025`).
-- **Preço público** em todos os produtos é intenção registrada pelo cliente, ainda
-  sem fonte de preços (`PEND-001`).
+- Backend, API, banco de dados e autenticação, salvo a camada mínima de `DEC-028` quando
+  liberada.
+- Painel administrativo real, cadastro persistente e gestão de usuários.
+- Rodízio compartilhado entre visitantes, carrinho no servidor, login real, LGPD e
+  integrações (`DEC-010`, `DEC-017`, `DEC-021`).
+- Preço de produtos fora de promoção e total da lista (`DEC-008`).
+- Checkout, pagamento, frete, estoque e nota fiscal.
+- Domínio, hospedagem de produção e deploy (o protótipo pode ser exibido localmente ou
+  num endereço temporário, mediante pedido).
 
 ## Limites do produto
 
-- A confirmação de preço, disponibilidade e conclusão da venda ocorre no atendimento
-  pelo WhatsApp.
-- O protótipo não promete prazo de entrega, frete, garantia ou estoque.
+- A confirmação de preço, disponibilidade e conclusão da venda ocorre no atendimento pelo
+  WhatsApp.
+- O sistema não promete prazo de entrega, frete, garantia ou estoque.

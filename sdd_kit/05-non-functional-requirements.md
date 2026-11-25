@@ -11,8 +11,10 @@
 
 ## Desempenho
 
-- **RNF-04** Todas as rotas pré-renderizadas no build (landing, catálogo e cada
-  produto), com HTML contendo o conteúdo principal.
+- **RNF-04** Rotas pré-renderizadas no build: a landing com o conteúdo principal no HTML
+  e as cascas do catálogo e do produto; os dados do catálogo vêm da API e são preenchidos
+  no navegador, com o espaço reservado (`DEC-036`). **No protótipo:** todas as rotas,
+  inclusive cada produto, são pré-renderizadas com o conteúdo principal.
 - **RNF-05** Metas no celular (Lighthouse, rede 4G simulada): LCP ≤ 2,5 s,
   CLS ≤ 0,1, desempenho ≥ 85. Medição registrada na PROTO-05.
 - **RNF-06** Imagens WebP com `width`/`height`, `loading="lazy"` fora da primeira
@@ -31,7 +33,10 @@
 ## SEO
 
 - **RNF-11** `title`, `description`, canonical e Open Graph por rota; produto usa
-  a própria imagem no `og:image`, com o logo como alternativa.
+  a própria imagem no `og:image`, com o logo como alternativa. No detalhe do produto,
+  essas tags e o JSON-LD de `RNF-12` são preenchidos no navegador depois de carregar o
+  produto; quem não roda JavaScript (a prévia do WhatsApp) vê as tags gerais do site
+  (`DEC-036`). **No protótipo:** as tags do produto já vêm no HTML pré-renderizado.
 - **RNF-12** JSON-LD `AutoPartsStore` na landing, com nome, endereço, `geo`,
   horário (`openingHoursSpecification`), telefone do WhatsApp e Instagram em
   `sameAs`, só com dados do briefing; `Product` no detalhe, com `Offer` somente

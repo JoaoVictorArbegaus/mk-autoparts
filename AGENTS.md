@@ -17,10 +17,13 @@ Exceção (`DEC-028`): para a MK usar o protótipo enquanto o definitivo é dese
 os produtos (com promoções e fotos) ficam num servidor mínimo (`api/`, SQLite) e o
 admin tem senha. O resto continua no navegador. Ver `docs/planejamento-uso-real.md`.
 
-O projeto de referência é a KiProdutos (`D:\IntelliJ\Workspace\KiProdutos`). Use-a
-como referência de **processo, estrutura de documentação e comportamento do
-catálogo**, nunca como fonte de regras de negócio, identidade visual ou conteúdo da
-MK Autoparts.
+A KiProdutos (`C:\Users\Cliente\Desktop\JKsoftware\Projetos\Catalogo_KiProdutos\KiProdutos`)
+**não é modelo** do sistema definitivo: arquitetura, banco, API, segurança e
+infraestrutura saem do conhecimento técnico guiado pelas skills de
+`docs/PLANO-DE-SKILLS.md` e das decisões do SDD. Ela serve só de alerta para não usar
+uma skill no momento errado ou em conflito com o projeto (ex.: regra de uma skill de
+React feita para Next.js num projeto Vite). Nunca é fonte de regras de negócio,
+identidade visual ou conteúdo da MK Autoparts.
 
 ## Autoridade e fontes de verdade
 

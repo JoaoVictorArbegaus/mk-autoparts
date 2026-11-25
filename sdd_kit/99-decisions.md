@@ -48,7 +48,7 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
 - **Motivo:** É a stack em que o pipeline e as skills foram calibrados; o protótipo
   não precisa de servidor; o HTML pré-renderizado por produto atende SEO e
   desempenho. Nenhum agente do landing-pages usa Next.js.
-- **Consequência:** A stack do produto definitivo fica em aberto (`PEND-009`).
+- **Consequência:** A stack do produto definitivo foi decidida depois em `DEC-030`.
 - **Extensão (REU-06):** biblioteca `docx` (versão fixa) para gerar o orçamento em Word no
   navegador, carregada só quando o vendedor pede o Word. O PDF não usa biblioteca: é a página
   A4 do orçamento impressa pelo navegador ("Salvar como PDF"), porque o protótipo não tem
@@ -218,7 +218,7 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
   memória), mas nada altera o site público e tudo volta ao original ao recarregar. Cada tela mostra
   o selo "Demonstração: nada é salvo no site".
 - **Fora:** autenticação real, permissões, upload real de imagem, persistência e API (produto
-  definitivo, `PEND-011`).
+  definitivo, `DEC-031`).
 - **Consequência:** `/admin/*` é `noindex`, fora da navegação pública e sem eventos de rastreio;
   edição de produto usa `/admin/produtos/editar?slug=` para a rota ser pré-renderizada.
 
@@ -312,7 +312,7 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
   produto; também é o caminho para tratar vendedor que não responde, que por ora não é
   responsabilidade do sistema.
 - **Fora:** login real, histórico completo, status comerciais e métricas do vendedor
-  (produto definitivo, `PEND-023`).
+  (produto definitivo, `DEC-031`).
 
 ### DEC-019 — Nenhuma quantidade de peças em local público
 
@@ -347,7 +347,7 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
   **administrador principal** controla quais contas acessam a área do vendedor
   (`/vendedor`) e a administração.
 - **Protótipo:** login simulado nas duas áreas (`DEC-015`). O login real, os perfis e as
-  permissões entram no produto definitivo (`PEND-023`).
+  permissões entram no produto definitivo (`RN-16`, `DEC-031`).
 
 ### DEC-022 — Vendedores reais da MK no protótipo
 
@@ -491,7 +491,7 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
 
 ### DEC-028 — Protótipo em uso real: produtos no servidor e senha do admin
 
-- **Status:** APROVADA pelo responsável. Em implementação.
+- **Status:** APROVADA pelo responsável. Publicada na VPS (release `2956e1c07621`).
 - **Contexto:** A MK fechou o contrato e vai usar o protótipo enquanto o sistema definitivo
   é desenvolvido. Com os produtos só no navegador, o que o admin cadastra não aparece para
   ninguém e se perde.
@@ -503,3 +503,209 @@ autorização humana, atualização dos documentos afetados e novo registro aqui
   Produtos exportáveis em JSON para o sistema definitivo.
 - **Consequência:** Plano, API, segurança e etapas em `docs/planejamento-uso-real.md`
   (tarefas `USO-*`).
+
+### DEC-029 — Teste antes do contrato: produtos salvos só no navegador
+
+- **Status:** SUBSTITUÍDA por `DEC-028`, publicada na release `2956e1c07621`. O código desta
+  versão fica na tag `prototipo-navegador` (`0cbbe49`).
+- **Contexto:** A MK quis testar o cadastro de produtos antes de assinar o contrato, e a
+  versão com produtos no servidor (`DEC-028`) só seria liberada depois da assinatura.
+- **Decisão:** O admin de demonstração gravava os produtos (com promoções e fotos embutidas,
+  até 800 px em WebP) no `localStorage` do navegador (`mk-produtos-locais-v1`). Nesse
+  navegador, o produto aparecia no site, na lista de orçamento e na área do vendedor; em
+  outro navegador ou aparelho, não.
+- **Consequência:** Produtos cadastrados nesse teste continuam só no navegador em que foram
+  salvos, na chave `mk-produtos-locais-v1`, e não passam sozinhos para o servidor.
+
+### DEC-030 — Stack do sistema definitivo
+
+- **Status:** ACEITA (responsável humano). Resolve `PEND-009`.
+- **Decisão:** Backend em Java 21 + Spring Boot 4, a mesma base da KiProdutos. Frontend
+  mantido em Vite + React 19 + TypeScript com pré-renderização (`DEC-003`), sem Next.js.
+  O banco, a organização dos módulos, o uso de Lombok e o `spring-modulith` são decididos
+  nas etapas 2 e 3 de `docs/PLANO-DE-SKILLS.md`.
+- **Motivo:** É a base que a equipe já domina. O frontend do protótipo cumpre RF-01 a
+  RF-60, e a pré-renderização atende SEO e desempenho; trocar de framework não traria
+  ganho para a MK. A KiProdutos não é modelo de arquitetura (`AGENTS.md`).
+- **Consequência:** `10-architecture.md` descreve a arquitetura na etapa 2. O frontend
+  passa a ler e gravar pela API o que hoje vem do arquivo de dados ou do `localStorage`
+  (tabela de `04-functional-requirements.md`). Dependência nova segue o registro de
+  `DEC-003`.
+
+### DEC-031 — Escopo e regras do sistema definitivo
+
+- **Status:** ACEITA (responsável humano, etapa 1 de `docs/PLANO-DE-SKILLS.md`). Resolve
+  `PEND-011`, `PEND-020`, `PEND-021`, `PEND-023` e `PEND-030`, e parte de `PEND-024`.
+- **Decisão:**
+  - A primeira versão é o protótipo funcionando de verdade: RF-01 a RF-60 com dados,
+    contas e métricas reais, mais RF-61 a RF-64. Preço público, estoque, venda online,
+    conta do cliente e resultado do orçamento ficam fora (`01-product-scope.md`).
+  - O carrinho do visitante fica no servidor; o navegador guarda só o identificador
+    anônimo, sem cópia da lista.
+  - Carrinho com itens, sem envio e sem atividade há 24 horas passa a não finalizado;
+    volta a ativo se o visitante mexer nele. Finalizar continua sendo o envio pelo
+    WhatsApp ("Solicitar orçamento").
+  - Dois papéis: Administrador (catálogo, promoções, vendedores, contas, métricas e
+    consulta de todos os orçamentos) e Vendedor (os próprios orçamentos e as próprias
+    métricas).
+  - O orçamento mantém os estados ativo, encerrado e excluído, além da validade.
+  - O painel de métricas filtra por período: "7 dias", "30 dias" (padrão), "Mês atual" e
+    intervalo livre.
+  - O visitante atendido pelo rodízio ou pela escolha fica com o vendedor que o atendeu,
+    sem prazo, como se tivesse entrado pelo link dele.
+  - Desativar o vendedor também bloqueia o acesso dele à área do vendedor; os orçamentos
+    ficam guardados, e reativar devolve tudo.
+- **Motivo:** A MK precisa trocar o PDF e as imagens pelo catálogo com dados reais sem
+  esperar por funções novas. Guardar o carrinho só no servidor evita duas cópias da lista.
+  O vendedor que atendeu continua dono do cliente, como em `DEC-017`.
+- **Consequência:** Regras em `02-business-rules.md` (`RN-04`, `RN-07` a `RN-13`,
+  `RN-16`), domínio em `03-domain-model.md`, requisitos em `04-functional-requirements.md`
+  (RF-61 a RF-64) e aceite em `06-acceptance-criteria.md` (AC-17 a AC-21). O protótipo
+  continua como está; as diferenças aparecem como "No protótipo".
+
+### DEC-032 — Domínio em cinco contextos
+
+- **Status:** ACEITA (responsável humano).
+- **Alternativas consideradas:**
+  - **Cinco contextos (escolhida):** Catálogo, Atendimento, Orçamento, Engajamento e
+    Contas. Cada um muda por motivos próprios, e a fila do rodízio, ponto de disputa entre
+    visitantes, fica isolada.
+  - **Três contextos:** Catálogo, Vendas (atendimento, orçamento e carrinho) e Contas. Tem
+    menos fronteiras, mas Vendas misturaria a fila, o cálculo decimal do orçamento e o
+    carrinho anônimo e cresceria rápido.
+  - **Modelo único:** descartado, porque junta regras que mudam por motivos diferentes
+    (fila, cálculo do orçamento, carrinho) e deixa sem isolamento o ponto de disputa.
+- **Decisão:** Cinco contextos, com referências entre eles só por identificador. A fila do
+  rodízio é um agregado próprio, alterado um pedido de cada vez. O pedido de orçamento e a
+  desativação do vendedor são as únicas gravações que alteram mais de um agregado.
+- **Consequência:** `03-domain-model.md` descreve agregados, invariantes e eventos. A
+  etapa 2 transforma os contextos em módulos (`10-architecture.md`) e decide como gravar
+  juntas as duas operações compostas.
+
+### DEC-033 — Backend em monólito modular com clean architecture
+
+- **Status:** ACEITA (responsável humano, etapa 2 de `docs/PLANO-DE-SKILLS.md`).
+- **Alternativas consideradas** (quanto separar a regra de negócio do banco):
+  - **Domínio puro em todos os agregados:** regras testáveis sem nada, mas cerca de duas
+    vezes mais classes, inclusive em Categoria, Montadora e Evento, que não têm regra.
+  - **Agregado como entidade JPA:** menos código, mas a JPA dita o formato da classe
+    (construtor vazio, campos mutáveis, carregamento preguiçoso) e a regra divide o arquivo
+    com o banco, contra a regra da dependência.
+  - **Domínio puro onde há regra, acesso direto onde não há (escolhida).**
+- **Decisão:**
+  - Um backend Spring Boot só, com seis módulos: os cinco contextos de `DEC-032` e o
+    `nucleo` de objetos de valor. Dependências para dentro e sem ciclo; cada módulo expõe
+    uma API pública na raiz do pacote e mantém o resto interno.
+  - Domínio puro (sem Spring, JPA ou Jackson) em Produto, Vendedor, Fila do rodízio,
+    Atribuição, Orçamento, Carrinho e Conta. Categoria, Montadora e Evento vão direto à
+    persistência, e Métricas é consulta de leitura. Os casos de uso podem usar `@Service`
+    e `@Transactional`, com assinaturas só de records e tipos do domínio.
+  - O pedido de orçamento e a desativação do vendedor gravam numa transação única do
+    banco. Os eventos de domínio são síncronos, dentro da transação de quem publica.
+  - Abrir o link do orçamento chama o Atendimento direto (sem o evento
+    `LinkDoOrcamentoAberto`), e o identificador do visitante fica no `nucleo`: os dois
+    evitam ciclos entre módulos.
+  - O carrinho não finalizado é calculado na leitura (última atividade + 24 horas), sem
+    rotina agendada.
+- **Motivo:** Com um banco só, a transação garante o "tudo ou nada" de `03-domain-model.md`
+  sem retentativa nem idempotência. O domínio puro fica onde as regras mudam
+  (`PEND-004`, `PEND-035`) e onde o teste sem banco vale; os cadastros sem regra não
+  pagam a conversão.
+- **Consequência:** Módulos, camadas, consistência e eventos em `10-architecture.md`;
+  `03-domain-model.md` ajustado (eventos, carrinho, consistência).
+
+### DEC-034 — Spring Modulith só para verificar os módulos
+
+- **Status:** ACEITA (responsável humano).
+- **Alternativas consideradas:**
+  - **Com o registro de publicação de eventos (entrega garantida):** só vale com reações
+    assíncronas, e o desenho de `DEC-033` não tem nenhuma.
+  - **Fora do projeto:** as fronteiras ficariam só na revisão; com agentes de IA
+    escrevendo o código, um ciclo ou um acesso a pacote interno entraria sem ninguém ver.
+  - **Só a verificação (escolhida).**
+- **Decisão:** Entram `spring-modulith-starter-core` e `spring-modulith-starter-test`
+  (só nos testes), da linha 2.x que acompanha o Spring Boot 4 (versão exata na criação do
+  projeto). Um teste com `ApplicationModules.of(...).verify()` roda no build. Sem
+  registro de publicação, sem `@ApplicationModuleListener` e sem ouvinte assíncrono.
+- **Consequência:** A skill `spring-modulith` fica instalada (`docs/PLANO-DE-SKILLS.md`).
+  Se um dia uma reação precisar ser assíncrona, entram juntos o registro JDBC, a
+  migração da tabela e ouvintes idempotentes.
+
+### DEC-035 — Sem Lombok
+
+- **Status:** ACEITA (responsável humano).
+- **Alternativas consideradas:**
+  - **Lombok só nas entidades JPA dos adaptadores** (`@Getter`, `@Setter`,
+    `@NoArgsConstructor`; proibidos `@Data` e `@EqualsAndHashCode` em entidade): menos
+    linhas, mas uma dependência e uma regra a vigiar na revisão.
+  - **Lombok liberado:** descartado, porque `@Data` e `@Setter` no domínio furam as
+    invariantes de `DEC-033`.
+  - **Sem Lombok (escolhida).**
+- **Decisão:** Nenhum Lombok. `record` para objetos de valor, DTOs, comandos e eventos;
+  agregados com construtor explícito e métodos de regra, sem setters; entidades JPA
+  escritas por extenso.
+- **Consequência:** Sem processador de anotação no build. A skill `conventions`, que proíbe
+  Lombok, deixa de conflitar (`docs/PLANO-DE-SKILLS.md`).
+
+### DEC-036 — Catálogo e produto montados no navegador pela API
+
+- **Status:** ACEITA (responsável humano).
+- **Contexto:** No protótipo, o build pré-renderiza cada produto (`RNF-04`). No definitivo,
+  o admin cadastra produtos a qualquer hora, e um produto novo ficaria sem página até um
+  novo build.
+- **Alternativas consideradas:**
+  - **Regerar as páginas quando o catálogo muda:** um container Node com o
+    `entry-server.js` regera as rotas depois de cada gravação. Mantém o HTML completo e a
+    prévia do produto no WhatsApp, ao custo de um container e de uma rotina.
+  - **Renderizar no servidor a cada acesso:** sempre atualizado, mas um servidor Node em
+    todo pedido, cache e o fim do site estático (`DEC-003`).
+  - **Casca pré-renderizada, dados pela API (escolhida).**
+- **Decisão:** O build pré-renderiza a landing e as cascas do catálogo e do produto. Os dados
+  vêm da API: o catálogo inteiro é baixado uma vez por visita, e o detalhe do produto
+  preenche título, descrição, Open Graph e JSON-LD no navegador.
+- **Motivo:** No dia a dia, os vendedores mandam o link pessoal, sem produto, e mandam
+  peças com "Exportar foto" (`DEC-027`). Mandar o link de um produto é raro (responsável).
+  Não vale um container e uma rotina para isso.
+- **Consequência:** `RNF-04` e `RNF-11` mudam: o link de um produto mostra no WhatsApp a
+  prévia geral do site, e o Google indexa os produtos só depois de rodar o JavaScript.
+  Reabrir esta decisão se a MK quiser ser achada no Google pelo código da peça ou se o
+  link de produto passar a ser usado com frequência (alternativa de regerar as páginas).
+
+### DEC-037 — PDF do orçamento no servidor com Playwright; Word no navegador
+
+- **Status:** ACEITA (responsável humano). Detalha o "PDF sai do servidor" de `DEC-027`.
+- **Contexto:** A MK aprovou o visual e os dados do documento atual (`Documento.tsx` e
+  `documento.css`, com grid e flex), hoje gerado no navegador com o texto como imagem.
+- **Alternativas consideradas:**
+  - **Gotenberg** (container pronto com Chromium, MIT): mesmo visual, mas um serviço HTTP a
+    mais na rede, com muitas falhas publicadas em 2026 na camada própria dele (49 avisos no
+    repositório; lote de 22/11/2026 com esgotamento de recursos sem autenticação e
+    vazamento pelo DevTools na configuração padrão).
+  - **PDF e Word em Java** (OpenHTMLtoPDF e Apache POI): a biblioteca não entende grid nem
+    flex, então o layout seria refeito e mantido em dois lugares, e o cálculo existiria em
+    Java e em TypeScript.
+  - **Tudo no navegador, como no protótipo:** nada novo, mas o texto do PDF segue como
+    imagem e contraria `DEC-027`.
+  - **Playwright dentro do backend (escolhida).**
+- **Decisão:**
+  - O backend gera o PDF com o Chromium do Playwright (`com.microsoft.playwright`,
+    Apache 2.0), abrindo a mesma página do documento do frontend. O visual é o mesmo, com
+    texto selecionável.
+  - O Chromium abre a cada PDF e fecha no fim. A aba é isolada, o acesso à vista é de uso
+    único e dura poucos segundos, há no máximo 2 PDFs ao mesmo tempo, e o PDF não é
+    guardado.
+  - O Word continua no navegador (`docx`, `src/vendedor/word.ts`).
+  - O cálculo do orçamento fica só no frontend (`decimal.ts`, `orcamento.ts`). O servidor
+    guarda as entradas, valida as invariantes e nunca grava valores calculados. É uma regra
+    de negócio fora do domínio Java, aceita porque os totais só são exibidos (tela, link,
+    PDF pela mesma página, Word).
+- **Motivo:** Mantém o documento que a MK aprovou e evita um serviço extra exposto na rede.
+  O cálculo fica num lugar só.
+- **Consequência:** A imagem do backend leva o Chromium, e a etapa 6 cuida da atualização
+  dele. A etapa 5 define o acesso de uso único e o limite da rota pública do PDF do
+  cliente. **A validar no teste real:** tempo de cada PDF e memória da VPS. Se ficar lento,
+  o Chromium passa a ficar aberto enquanto há uso e fecha depois de alguns minutos parado,
+  com a troca só no adaptador de PDF. Se o servidor um dia precisar de totais (relatórios,
+  `PEND-024`), o cálculo vai para o domínio Java com o caso de R$ 4.936,74 como teste
+  comum às duas linguagens.
+

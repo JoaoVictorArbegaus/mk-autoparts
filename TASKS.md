@@ -56,6 +56,7 @@ Só os produtos passam para o servidor e só o admin ganha senha.
 | USO-02 | Frontend: catálogo lendo a API; admin com login real, produtos, promoções e fotos gravando na API (testado localmente, fluxo completo em navegador headless) | DONE | — |
 | USO-03 | Compose da VPS com o container `api` (volume `dados/`), Nginx `/api/` com `Host` e `X-Forwarded-Host` e backup diário (validado em containers locais, com backup restaurado) | DONE | — |
 | USO-04 | Publicação na VPS e smoke (pedida pelo responsável) | IN_PROGRESS | — |
+| USO-07 | Atualizar o selo do admin para a versão com servidor e alinhar `sdd_kit/09` (hoje cita "nada é salvo no site") | BLOCKED | USO-02 |
 
 ## Depois da apresentação
 
@@ -63,7 +64,7 @@ Só os produtos passam para o servidor e só o admin ganha senha.
 - Escrever o SDD do produto definitivo (vendedores, atribuição, eventos, carrinho
   no servidor, métricas, backend, painel, banco, segurança, LGPD, infraestrutura)
   a partir de `DEC-009`, `DEC-011`, `DEC-015` e das respostas do contratante,
-  usando a KiProdutos como referência de processo.
+  pelas etapas de `docs/PLANO-DE-SKILLS.md` (etapa 1 feita: `DEC-030` a `DEC-032`).
 
 ## Regras de manutenção
 

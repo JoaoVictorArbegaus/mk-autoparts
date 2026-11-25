@@ -33,5 +33,5 @@ por timer do systemd. Detalhes em `docs/planejamento-uso-real.md`.
 
 ## Produto definitivo
 
-Hospedagem, domínio, containers, mídia e backup serão decididos depois da
-apresentação. Referência: `D:\IntelliJ\Workspace\KiProdutos\sdd_kit\13-infrastructure.md`.
+Hospedagem, domínio, containers, mídia e backup são decididos na etapa 6 de
+`docs/PLANO-DE-SKILLS.md`.

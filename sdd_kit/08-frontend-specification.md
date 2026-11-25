@@ -12,7 +12,8 @@
   - **várias rotas pré-renderizadas**: `scripts/prerender.mjs` gera
     `dist/index.html`, `dist/catalogo/index.html` e
     `dist/produto/<slug>/index.html` para cada produto ativo,
-    as rotas de `/admin/*` e `dist/404.html`;
+    as rotas de `/admin/*` e `dist/404.html`. No definitivo, o produto tem uma casca
+    única e os dados do catálogo vêm da API (`DEC-036`, `10-architecture.md`);
   - **roteamento próprio** com a History API (componente `Link` e hook de rota em
     `src/router/`), sem biblioteca de rotas; a navegação interna não recarrega a
     página e respeita o Lenis;
