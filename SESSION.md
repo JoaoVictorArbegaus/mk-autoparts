@@ -27,8 +27,8 @@ pertencem ao `sdd_kit/`.
   Código em `frontend/src/admin/` e `styles/admin.css`.
 - Docker local: `docker compose up -d --build` em `frontend/` (nginx, porta 8084).
 - Publicação ativa em `https://mkautoparts.jksoftware.com.br`, pública e sem
-  Cloudflare Access (`DEC-016`). Release `2956e1c07621` (site + `api`; anterior `0cbbe49e8f0a`,
-  tag `prototipo-navegador`, em `previous`) em Compose/rede isolados,
+  Cloudflare Access (`DEC-016`). Release `1c8ec3274425` no site (fotos de todos os vendedores) e `2956e1c07621` na `api`; anterior do site `2956e1c07621`,
+  em `previous`) em Compose/rede isolados,
   atrás do Nginx central e proxy Cloudflare; TLS `Strict`, renovação simulada e origem
   restrita às faixas oficiais da Cloudflare. Smoke público aprovado nas rotas
   principais e 404; Chrome desktop/celular sem mensagens de console ou rolagem
