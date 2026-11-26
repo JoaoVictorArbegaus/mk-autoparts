@@ -82,7 +82,7 @@ pertencem ao `sdd_kit/`.
 - Fontes do mosaico (`docs/design/MosaicoProdutos.png`, composição
   `MosaicoProdutos-hero-2400.png` com escala 68 % e folha `docs/design/referencias-mosaico/`)
   ficam só na máquina do responsável (`docs/design/` é ignorado); o site usa os JPGs.
-- Vendedores reais no código (REU-11): `?v=daniel`, `luiz`, `marcelo`, `marcelos`, `mauricio`, `silvio`, `taine`, `vitor`; base do painel regerada para eles; fotos ainda não chegaram (iniciais).
+- Vendedores reais no código (REU-11): `?v=daniel`, `luiz`, `marcelo`, `marcelos`, `mauricio`, `silvio`, `taine`, `vitor`; base do painel regerada para eles; todos com foto.
 - Paleta dos gráficos do painel: `#1C4FD0` e `#EB6834` (validada pela skill `dataviz`).
 - Ignore do detector do impeccable: `gradient-text` só em `landing.css` (cromado
   aprovado), em `.impeccable/config.json` (glob `**/styles/landing.css`).
