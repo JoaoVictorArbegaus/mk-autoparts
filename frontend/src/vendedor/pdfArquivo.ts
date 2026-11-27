@@ -106,6 +106,43 @@ async function jpegDe(canvas: HTMLCanvasElement): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** Espera as imagens da folha (selo e fotos) terminarem de carregar e decodificar; falha não trava. */
+async function imagensProntas(imagens: HTMLImageElement[]) {
+  await Promise.all(
+    imagens.map(async img => {
+      if (!img.complete)
+        await new Promise(ok => {
+          img.addEventListener('load', ok, { once: true });
+          img.addEventListener('error', ok, { once: true });
+        });
+      await img.decode().catch(() => undefined);
+    }),
+  );
+}
+
+/**
+ * Desenha cada imagem da folha no canvas da captura, na posição dela, com `object-fit: contain` e a
+ * opacidade da própria imagem (as regras de documento.css para o selo e as fotos).
+ */
+function desenharImagens(g: CanvasRenderingContext2D, folha: HTMLElement, imagens: HTMLImageElement[], escala: number) {
+  const base = folha.getBoundingClientRect();
+  for (const img of imagens) {
+    if (!img.naturalWidth || !img.naturalHeight) continue;
+    const r = img.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const fator = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+    const w = img.naturalWidth * fator;
+    const h = img.naturalHeight * fator;
+    const x = r.left - base.left + (r.width - w) / 2;
+    const y = r.top - base.top + (r.height - h) / 2;
+    g.save();
+    g.globalAlpha = Number(getComputedStyle(img).opacity) || 1;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, x * escala, y * escala, w * escala, h * escala);
+    g.restore();
+  }
+}
+
 /**
  * Gera o PDF a partir da folha `.doc` renderizada em tamanho real (fora da tela). O rodapé da folha
  * se repete no pé de cada página, como na impressão.
@@ -113,8 +150,23 @@ async function jpegDe(canvas: HTMLCanvasElement): Promise<Uint8Array> {
 export async function gerarPdfDaFolha(folha: HTMLElement, titulo: string): Promise<Blob> {
   const { toCanvas } = await import('html-to-image');
   await document.fonts.ready;
+  const imagens = Array.from(folha.querySelectorAll('img'));
+  await imagensProntas(imagens);
   const escala = 2;
-  const tela = await toCanvas(folha, { pixelRatio: escala, backgroundColor: '#ffffff', cacheBust: false });
+  // Safari e todo navegador do iPhone/iPad (WebKit) desenham a captura do html-to-image antes de
+  // decodificar as imagens embutidas nela: o PDF saía sem selo e sem fotos. A captura leva só o
+  // texto e os fundos (imagens com visibility: hidden, o layout não muda) e as imagens, já
+  // decodificadas, são desenhadas direto no canvas. A folha fica fora da tela: nada pisca.
+  const visibilidade = imagens.map(img => img.style.visibility);
+  imagens.forEach(img => (img.style.visibility = 'hidden'));
+  let tela: HTMLCanvasElement;
+  try {
+    tela = await toCanvas(folha, { pixelRatio: escala, backgroundColor: '#ffffff', cacheBust: false });
+  } finally {
+    imagens.forEach((img, i) => (img.style.visibility = visibilidade[i]));
+  }
+  // Escala real do canvas (o html-to-image reduz capturas maiores que o limite do navegador).
+  desenharImagens(tela.getContext('2d')!, folha, imagens, tela.width / folha.getBoundingClientRect().width);
   const topoFolha = folha.getBoundingClientRect().top;
   const alturaFolha = folha.getBoundingClientRect().height;
   const W = Math.round(A4_PX.largura * escala);
